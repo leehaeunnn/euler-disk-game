@@ -1,0 +1,3168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌀 디스크 서바이벌 - 오일러 디스크 월드</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 메인 선택 화면 */
+        #mainSelection {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        .selection-container {
+            text-align: center;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .main-title {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #00d4ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+        }
+
+        .main-subtitle {
+            font-size: 1.3em;
+            color: #b0e0e6;
+            margin-bottom: 30px;
+        }
+
+        /* 플레이어 이름 입력 */
+        .player-input-container {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            border: 2px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .player-input-container h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+        }
+
+        #playerNameInput {
+            padding: 10px 20px;
+            font-size: 1.2em;
+            border: 2px solid rgba(0, 212, 255, 0.5);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            width: 300px;
+            text-align: center;
+        }
+
+        #playerNameInput::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .mode-cards {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .mode-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            width: 250px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .mode-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            background: rgba(0, 212, 255, 0.2);
+            border-color: #00d4ff;
+            box-shadow: 0 15px 35px rgba(0, 212, 255, 0.3);
+        }
+
+        .mode-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .mode-title {
+            font-size: 1.5em;
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .mode-description {
+            font-size: 0.9em;
+            line-height: 1.4;
+            opacity: 0.9;
+        }
+
+        /* 도전 선택 화면 */
+        #challengeSelection {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        .challenge-container {
+            text-align: center;
+        }
+
+        .challenge-cards {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .challenge-card {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            width: 220px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .challenge-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 215, 0, 0.2);
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.3);
+        }
+
+        .challenge-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .challenge-title {
+            font-size: 1.3em;
+            color: #ffd700;
+            margin-bottom: 8px;
+        }
+
+        .challenge-desc {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        #targetTimeInput {
+            margin-top: 10px;
+            padding: 8px;
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1em;
+            width: 80px;
+            text-align: center;
+        }
+
+        /* 시뮬레이션 컨테이너 */
+        #simulationContainer {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        #leftPanel {
+            width: 380px;
+            min-width: 380px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            overflow-y: auto;
+            border-right: 2px solid rgba(255, 255, 255, 0.2);
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100vh;
+        }
+
+        #rightPanel {
+            position: absolute;
+            left: 380px;
+            top: 0;
+            right: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, rgba(0, 100, 200, 0.1), transparent);
+        }
+
+        canvas {
+            position: absolute;
+            cursor: crosshair;
+        }
+
+        #gameCanvas {
+            z-index: 1;
+        }
+
+        #particles {
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .control-group {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-group h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        /* 순위표 */
+        .leaderboard {
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .leaderboard h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .rank-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .history-tab {
+            background: rgba(100, 100, 255, 0.1);
+            border: 2px solid rgba(100, 100, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .history-tab h3 {
+            color: #6666ff;
+            margin-bottom: 10px;
+        }
+
+        .history-list {
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 0.85em;
+        }
+
+        .history-item {
+            padding: 3px;
+            margin-bottom: 2px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            opacity: 0.8;
+        }
+
+        .item-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .rank-tab {
+            flex: 1;
+            padding: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .rank-tab.active {
+            background: rgba(255, 215, 0, 0.3);
+            border-color: #ffd700;
+        }
+
+        .rank-list {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .rank-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px;
+            margin-bottom: 3px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .rank-item.gold { color: #ffd700; }
+        .rank-item.silver { color: #c0c0c0; }
+        .rank-item.bronze { color: #cd7f32; }
+
+        .slider-container {
+            margin-bottom: 15px;
+        }
+
+        .slider-container label {
+            display: block;
+            margin-bottom: 5px;
+            color: #b0e0e6;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #00d4ff;
+            cursor: pointer;
+        }
+
+        .value-display {
+            text-align: right;
+            color: #ffd700;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: linear-gradient(45deg, #00d4ff, #00ff88);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            width: auto;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+
+        #spinTime {
+            font-size: 1.5em;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .surface-select {
+            width: 100%;
+            padding: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-size: 1em;
+        }
+
+        .current-player {
+            color: #00d4ff;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .game-status {
+            padding: 10px;
+            background: rgba(0, 255, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .game-status.racing {
+            background: rgba(255, 0, 0, 0.1);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* 레이싱 게임 스타일 */
+        .racing-info {
+            background: linear-gradient(135deg, rgba(255, 100, 0, 0.2), rgba(255, 215, 0, 0.1));
+            border: 2px solid transparent;
+            border-image: linear-gradient(45deg, #ff6400, #ffd700) 1;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(255, 100, 0, 0.3),
+                        inset 0 2px 10px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .racing-info::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .racing-info h3 {
+            color: #ff6400;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 10px rgba(255, 100, 0, 0.5);
+            font-size: 1.5em;
+            text-align: center;
+        }
+
+        .racing-timer {
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #ffd700, #ff6400);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin: 15px 0;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            animation: pulse 1s infinite;
+        }
+
+        .time-change {
+            position: absolute;
+            font-size: 1.5em;
+            font-weight: bold;
+            animation: fadeUp 1s ease-out forwards;
+            z-index: 10;
+        }
+
+        .time-change.positive {
+            color: #00ff00;
+        }
+
+        .time-change.negative {
+            color: #ff0000;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+        }
+
+        .game-over-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at center, rgba(255, 0, 0, 0.3), rgba(0, 0, 0, 0.95));
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .game-over-content {
+            text-align: center;
+            padding: 60px;
+            background: linear-gradient(135deg, 
+                rgba(255, 0, 0, 0.2), 
+                rgba(255, 102, 0, 0.1),
+                rgba(255, 0, 0, 0.2));
+            border: 2px solid transparent;
+            border-radius: 30px;
+            position: relative;
+            box-shadow: 0 0 100px rgba(255, 0, 0, 0.6),
+                        0 0 50px rgba(255, 102, 0, 0.4),
+                        inset 0 0 50px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+        
+        .game-over-content::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            background: linear-gradient(45deg, 
+                #ff0000, #ff6600, #ffaa00, #ff6600, #ff0000);
+            border-radius: 30px;
+            z-index: -1;
+            opacity: 0.8;
+            animation: borderGlow 2s linear infinite;
+        }
+        
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .game-over-content h2 {
+            color: #ff0000;
+            font-size: 4em;
+            margin-bottom: 30px;
+            text-shadow: 0 0 30px rgba(255, 0, 0, 0.8),
+                        0 0 60px rgba(255, 0, 0, 0.4);
+            animation: textPulse 1.5s ease infinite;
+        }
+        
+        @keyframes textPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .game-over-content p {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: #ffd700;
+            text-shadow: 0 2px 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .game-over-content button {
+            padding: 15px 35px;
+            margin: 10px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        
+        .game-over-content button:first-of-type {
+            background: linear-gradient(45deg, #00ff88, #00d4ff);
+            color: #000;
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+        }
+        
+        .game-over-content button:last-of-type {
+            background: linear-gradient(45deg, #ff6400, #ffd700);
+            color: #fff;
+            box-shadow: 0 5px 20px rgba(255, 100, 0, 0.4);
+        }
+        
+        .game-over-content button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.6);
+        }
+
+        #startRacingBtn {
+            background: linear-gradient(45deg, #ff6400, #ffd700);
+            font-size: 1.3em;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 5px 20px rgba(255, 100, 0, 0.4),
+                        0 0 40px rgba(255, 215, 0, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #startRacingBtn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        #startRacingBtn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 30px rgba(255, 100, 0, 0.6),
+                        0 0 60px rgba(255, 215, 0, 0.4);
+        }
+        
+        #startRacingBtn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        #startRacingBtn:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .racing-controls {
+            text-align: center;
+            color: #00d4ff;
+            margin-top: 10px;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <!-- 메인 선택 화면 -->
+    <div id="mainSelection">
+        <div class="selection-container">
+            <h1 class="main-title">🌀 오일러 디스크 월드</h1>
+            <p class="main-subtitle">물리학의 신비를 체험하는 인터랙티브 시뮬레이션</p>
+            
+            <div class="player-input-container">
+                <h3>플레이어 이름 입력</h3>
+                <input type="text" id="playerNameInput" placeholder="이름을 입력하세요" maxlength="20">
+                <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: center;">
+                    <button onclick="showPlayerList()" style="padding: 8px 15px; background: #4CAF50; border: none; border-radius: 5px; color: white; cursor: pointer;">📋 플레이어 목록</button>
+                    <button onclick="clearAllPlayers()" style="padding: 8px 15px; background: #ff4444; border: none; border-radius: 5px; color: white; cursor: pointer;">🗑️ 전체 초기화</button>
+                </div>
+            </div>
+
+            <div class="mode-cards">
+                <div class="mode-card" onclick="selectMode('practice')">
+                    <div class="mode-icon">⚙️</div>
+                    <div class="mode-title">디스크 체험</div>
+                    <div class="mode-description">자유롭게 디스크를 회전시키고 물리학 원리를 탐구하세요</div>
+                </div>
+                <div class="mode-card" onclick="selectMode('challenge')">
+                    <div class="mode-icon">🏆</div>
+                    <div class="mode-title">도전 모드</div>
+                    <div class="mode-description">최장시간, 최단시간, 목표시간 도전</div>
+                </div>
+                <div class="mode-card" onclick="selectMode('racing')">
+                    <div class="mode-icon">🏁</div>
+                    <div class="mode-title">디스크 서바이벌</div>
+                    <div class="mode-description">회전하는 디스크가 되어 장애물을 피하고 아이템을 먹어라!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 도전 선택 화면 -->
+    <div id="challengeSelection">
+        <button class="back-btn" onclick="backToMain()">← 메인으로</button>
+        <div class="challenge-container">
+            <h2 style="color: #ffd700; margin-bottom: 20px;">🏆 도전 모드 선택</h2>
+            <div class="challenge-cards">
+                <div class="challenge-card" onclick="startChallenge('longest')">
+                    <div class="challenge-icon">⏱️</div>
+                    <div class="challenge-title">최장 시간</div>
+                    <div class="challenge-desc">가장 오래 회전시키기</div>
+                </div>
+                <div class="challenge-card" onclick="startChallenge('shortest')">
+                    <div class="challenge-icon">⚡</div>
+                    <div class="challenge-title">최단 시간</div>
+                    <div class="challenge-desc">가장 빨리 멈추게 하기</div>
+                </div>
+                <div class="challenge-card" onclick="startChallenge('target')">
+                    <div class="challenge-icon">🎯</div>
+                    <div class="challenge-title">목표 시간</div>
+                    <div class="challenge-desc">정확한 시간 맞추기</div>
+                    <input type="number" id="targetTimeInput" placeholder="초" min="1" max="60" value="10">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 시뮬레이션 컨테이너 -->
+    <div id="simulationContainer">
+        <div id="leftPanel">
+            <h2 style="color: #00d4ff; margin-bottom: 20px;">🌀 오일러 디스크 시뮬레이터</h2>
+            
+            <div class="current-player" id="currentPlayerDisplay">플레이어: Guest</div>
+            
+            <div class="game-status" id="gameStatus">
+                <div>모드: <span id="currentMode">연습</span></div>
+                <div id="challengeInfo"></div>
+            </div>
+
+            <div class="control-group">
+                <h3>회전 시간</h3>
+                <div>현재: <span id="spinTime">0.0s</span></div>
+                <div id="targetDisplay" style="display:none;">목표: <span id="targetTime">0.0s</span></div>
+            </div>
+
+            <!-- 레이싱 게임 정보 (레이싱 모드에서만 표시) -->
+            <div class="racing-info" id="racingInfo" style="display:none;">
+                <h3>🏁 디스크 서바이벌</h3>
+                <div class="racing-timer" id="racingTimer">20.0s</div>
+                <button id="startRacingBtn" onclick="startRacingGame()">🚀 SPACE로 시작!</button>
+                <div class="racing-controls">
+                    <span style="display: inline-block; margin: 5px; padding: 5px 10px; background: rgba(255,215,0,0.2); border-radius: 20px;">SPACE 시작</span>
+                    <span style="display: inline-block; margin: 5px; padding: 5px 10px; background: rgba(0,212,255,0.2); border-radius: 20px;">← → 이동</span>
+                    <span style="display: inline-block; margin: 5px; padding: 5px 10px; background: rgba(0,255,136,0.2); border-radius: 20px;">SPACE 점프</span>
+                </div>
+                <div style="margin-top: 15px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                    <div style="background: rgba(0,212,255,0.1); padding: 10px; border-radius: 10px; text-align: center;">
+                        <div style="color: #00d4ff; font-size: 0.9em;">생존</div>
+                        <div style="font-size: 1.2em; font-weight: bold;"><span id="survivalTime">0</span>초</div>
+                    </div>
+                    <div style="background: rgba(255,100,0,0.1); padding: 10px; border-radius: 10px; text-align: center;">
+                        <div style="color: #ff6400; font-size: 0.9em;">속도</div>
+                        <div style="font-size: 1.2em; font-weight: bold;"><span id="rotationSpeed">0</span> rpm</div>
+                    </div>
+                    <div style="background: rgba(0,255,136,0.1); padding: 10px; border-radius: 10px; text-align: center;">
+                        <div style="color: #00ff88; font-size: 0.9em;">크기</div>
+                        <div style="font-size: 1.2em; font-weight: bold;"><span id="diskSize">40</span> mm</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 순위표 -->
+            <div class="leaderboard">
+                <h3>🏆 순위표</h3>
+                <div class="rank-tabs">
+                    <div class="rank-tab active" data-tab="longest" onclick="switchRankTab('longest')">최장</div>
+                    <div class="rank-tab" data-tab="shortest" onclick="switchRankTab('shortest')">최단</div>
+                    <div class="rank-tab" data-tab="target" onclick="switchRankTab('target')">목표</div>
+                    <div class="rank-tab" data-tab="survival" onclick="switchRankTab('survival')">서바이벌</div>
+                </div>
+                <div class="rank-list" id="rankList"></div>
+            </div>
+
+            <div class="control-group">
+                <h3>발사 컨트롤</h3>
+                <div class="slider-container">
+                    <label>초기 속도</label>
+                    <input type="range" id="initialSpeed" min="50" max="3000" value="500">
+                    <div class="value-display">속도: <span id="speedValue">500</span> rpm</div>
+                </div>
+                <div class="slider-container">
+                    <label>발사 각도</label>
+                    <input type="range" id="launchAngle" min="0" max="90" value="15">
+                    <div class="value-display">각도: <span id="angleValue">45</span>°</div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>디스크 속성</h3>
+                <div class="slider-container">
+                    <label>질량</label>
+                    <input type="range" id="diskMass" min="0.1" max="10" step="0.1" value="1">
+                    <div class="value-display">질량: <span id="massValue">1</span> kg</div>
+                </div>
+                <div class="slider-container">
+                    <label>반지름</label>
+                    <input type="range" id="diskRadius" min="20" max="200" value="80">
+                    <div class="value-display">반지름: <span id="radiusValue">80</span> mm</div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>환경 설정</h3>
+                <div class="slider-container">
+                    <label>공기 저항</label>
+                    <input type="range" id="airResistance" min="0.0001" max="0.1" step="0.0001" value="0.01">
+                    <div class="value-display">저항: <span id="resistanceValue">0.01</span></div>
+                </div>
+                <div class="slider-container">
+                    <label>마찰 계수</label>
+                    <input type="range" id="frictionCoeff" min="0.001" max="0.5" step="0.001" value="0.05">
+                    <div class="value-display">마찰: <span id="frictionValue">0.05</span></div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>바닥 재질</h3>
+                <select id="surfaceSelect" class="surface-select">
+                    <option value="wood">🌳 나무</option>
+                    <option value="metal">🔩 금속</option>
+                    <option value="glass">💎 유리</option>
+                    <option value="ice">❄️ 얼음</option>
+                    <option value="sand">🏖️ 모래</option>
+                </select>
+            </div>
+
+            <button id="launchDisk">디스크 발사! 🚀</button>
+            <button id="resetGame">리셋</button>
+            <button onclick="backToMain()">메인 메뉴로</button>
+        </div>
+
+        <div id="rightPanel">
+            <canvas id="gameCanvas"></canvas>
+            <canvas id="particles"></canvas>
+        </div>
+    </div>
+
+    <!-- 게임 오버 화면 -->
+    <div class="game-over-screen" id="gameOverScreen">
+        <div class="game-over-content">
+            <h2>GAME OVER</h2>
+            <p>생존 시간: <span id="finalSurvivalTime">0</span>초</p>
+            <button onclick="restartRacing()">다시 도전</button>
+            <button onclick="backToMain()">메인으로</button>
+        </div>
+    </div>
+
+    <script>
+        // 전역 변수
+        let canvas, ctx, particleCanvas, particleCtx;
+        let currentMode = 'practice';
+        let challengeType = '';
+        let targetTimeValue = 0;
+        let playerName = 'Guest';
+        let currentRankTab = 'longest';
+        
+        // 플레이어 데이터 저장
+        let playerProfiles = JSON.parse(localStorage.getItem('eulerProfiles')) || {};
+        let currentPlayerProfile = null;
+        
+        // 디스크 서바이벌 변수
+        let racingMode = false;
+        let racingStarted = false;
+        let racingTime = 15; // 기본 15초
+        let racingBonusTime = 0; // 순위 보너스 시간
+        let racingTimer = null;
+        let racingLives = 3;  // 목숨 시스템
+        let racingScore = 0;  // 점수
+        let racingDifficulty = 'medium'; // 기본 난이도: 중
+        
+        // 난이도별 설정
+        const DIFFICULTY_SETTINGS = {
+            'easiest': {
+                name: '최하',
+                baseTime: 30,  // 기본 시간 (매우 긴 시간)
+                startLives: 5,  // 시작 목숨 5개
+                obstacleInterval: 3500,  // 장애물 생성 간격 (3.5초, 매우 느림)
+                itemInterval: 800,  // 아이템 생성 간격
+                itemBonus: 0.25,  // 추가 아이템 확률
+                speedMultiplier: 0.4,  // 속도 40% (더 느림: 0.5 -> 0.4)
+                bonusItemWeight: 1.0,  // 보너스/마이너스 비율 유지
+                minusItemWeight: 1.0,  
+                heartItemChance: 0.10  // 하트 아이템 10%
+            },
+            'easy': {
+                name: '하',
+                baseTime: 25,
+                startLives: 4,  // 시작 목숨 4개
+                obstacleInterval: 2500,  // 장애물 생성 간격 (2.5초, 느림)
+                itemInterval: 1500,  // 아이템 생성 간격 (증가: 850 -> 1500)
+                itemBonus: 0.10,  // 추가 아이템 확률 (감소: 0.25 -> 0.10)
+                speedMultiplier: 0.55,  // 속도 55% (더 느림: 0.65 -> 0.55)
+                bonusItemWeight: 1.0,  // 보너스/마이너스 비율 유지
+                minusItemWeight: 1.0,  
+                heartItemChance: 0.05  // 하트 아이템 5% (감소: 0.08 -> 0.05)
+            },
+            'medium': {
+                name: '중',
+                baseTime: 18,
+                startLives: 3,  // 시작 목숨 3개
+                obstacleInterval: 800,  // 장애물 더 자주 (1200 -> 800)
+                itemInterval: 1000,     // 아이템 덜 자주 (900 -> 1000)
+                itemBonus: 0.15,        // 추가 아이템 확률 감소 (0.2 -> 0.15)
+                speedMultiplier: 0.8,   // 속도 80% (느려짐: 1.0 -> 0.8)
+                bonusItemWeight: 1.0,   // 플러스 가중치 감소 (1.5 -> 1.0)
+                minusItemWeight: 1.5,   // 마이너스 가중치 증가 (1.0 -> 1.5)
+                heartItemChance: 0.05   // 하트 아이템 확률 감소 (0.06 -> 0.05)
+            },
+            'hard': {
+                name: '상',
+                baseTime: 14,
+                startLives: 3,  // 시작 목숨 3개
+                obstacleInterval: 700,  // 장애물 자주
+                itemInterval: 850,
+                itemBonus: 0.15,
+                speedMultiplier: 1.0,   // 속도 100% (느려짐: 1.3 -> 1.0)
+                bonusItemWeight: 1.0,  // 플러스 생존 유지 정도
+                minusItemWeight: 2.0,  // 마이너스 많이
+                heartItemChance: 0.04
+            },
+            'hardest': {
+                name: '최상',
+                baseTime: 10,
+                startLives: 2,  // 시작 목숨 2개
+                obstacleInterval: 400,  // 장애물 매우 자주
+                itemInterval: 600,  // 아이템 자주 (실력으로 선택 가능)
+                itemBonus: 0.15,  // 추가 아이템 15%
+                speedMultiplier: 1.3,  // 1.3배 속도 (느려짐: 1.8 -> 1.3)
+                bonusItemWeight: 0.5,  // 사용 안 함 (비율로 직접 설정)
+                minusItemWeight: 4.0,  // 사용 안 함 (비율로 직접 설정)
+                heartItemChance: 0.02  // 하트 아이템 2% 확률
+            }
+        };
+        let playerDisk = {
+            x: 0,
+            y: 0,
+            radius: 40,
+            angularVelocity: 500, // 초기 회전 속도
+            color: '#00d4ff',
+            mass: 1,
+            friction: 0.01,
+            isJumping: false,
+            jumpVelocity: 0,
+            groundY: 0
+        };
+        let obstacles = [];
+        let items = [];
+        let survivalTime = 0;
+        let gameSpeed = 2; // 장애물 하강 속도
+        let lastObstacleTime = 0;
+        let lastItemTime = 0;
+        let emergencyItemSpawned = false; // 긴급 아이템 생성 플래그
+        
+        // 장애물 타입 정의 (디스크 물리 변수 기반)
+        const OBSTACLE_TYPES = {
+            JUMP_ONLY: { color: '#ff00ff', width: 200, height: 25, type: 'jump_only', name: '점프존', glow: true },
+            FRICTION_UP: { color: '#ff6600', width: 60, height: 35, type: 'friction_up', name: '마찰+', glow: true },
+            MASS_UP: { color: '#8B4513', width: 55, height: 40, type: 'mass_up', name: '무게+' },
+            RADIUS_DOWN: { color: '#0099ff', width: 50, height: 35, type: 'radius_down', name: '크기-', glow: true },
+            SPEED_DOWN: { color: '#00ffff', width: 55, height: 30, type: 'speed_down', name: '속도-', glow: true },
+            ENERGY_DRAIN: { color: '#ffff00', width: 70, height: 35, type: 'energy_drain', name: '에너지-', glow: true },
+            GRAVITY_ZONE: { color: '#9400d3', width: 80, height: 40, type: 'gravity_zone', name: '중력장', glow: true }
+        };
+        
+        // 순위표 데이터
+        let leaderboard = {
+            longest: JSON.parse(localStorage.getItem('eulerLongest')) || [],
+            shortest: JSON.parse(localStorage.getItem('eulerShortest')) || [],
+            target: JSON.parse(localStorage.getItem('eulerTarget')) || [],
+            survival: JSON.parse(localStorage.getItem('eulerSurvival')) || []  // 서바이벌 순위
+        };
+
+        let gameState = {
+            isSpinning: false,
+            diskX: 0,
+            diskY: 0,
+            diskRadius: 80,
+            angularVelocity: 0,
+            tiltAngle: 0,
+            spinStartTime: 0,
+            currentSpinTime: 0,
+            particles: [],
+            surfaceType: 'wood'
+        };
+
+        const SURFACE_PROPERTIES = {
+            wood: { friction: 0.05, airResistance: 0.01, color: '#8B4513' },
+            metal: { friction: 0.02, airResistance: 0.005, color: '#C0C0C0' },
+            glass: { friction: 0.01, airResistance: 0.003, color: '#87CEEB' },
+            ice: { friction: 0.005, airResistance: 0.002, color: '#F0F8FF' },
+            sand: { friction: 0.08, airResistance: 0.015, color: '#F4A460' }
+        };
+
+        // 아이템 타입 (한글 설명 강화)
+        const ITEM_TYPES = {
+            RADIUS_UP: { icon: '🔴', color: '#ff0000', effect: 'radius', value: 10, timeEffect: -3, name: '크기+', desc: '반지름 증가 (-3초)', shortName: '크기+' },
+            RADIUS_DOWN: { icon: '🔵', color: '#0099ff', effect: 'radius', value: -10, timeEffect: 3, name: '크기-', desc: '반지름 감소 (+3초)', shortName: '크기-' },
+            MASS_UP: { icon: '🪨', color: '#8B4513', effect: 'mass', value: 0.5, timeEffect: -2, name: '무게+', desc: '질량 증가 (-2초)', shortName: '무게+' },
+            MASS_DOWN: { icon: '🪶', color: '#87CEEB', effect: 'mass', value: -0.5, timeEffect: 2, name: '무게-', desc: '질량 감소 (+2초)', shortName: '무게-' },
+            FRICTION_UP: { icon: '🔥', color: '#ff6600', effect: 'friction', value: 0.02, timeEffect: -2, name: '마찰+', desc: '마찰 증가 (-2초)', shortName: '마찰+' },
+            FRICTION_DOWN: { icon: '❄️', color: '#00ffff', effect: 'friction', value: -0.02, timeEffect: 3, name: '마찰-', desc: '마찰 감소 (+3초)', shortName: '마찰-' },
+            SPEED_BOOST: { icon: '⚡', color: '#ffff00', effect: 'speed', value: 200, timeEffect: 5, name: '속도+', desc: '속도 부스트 (+5초)', shortName: '속도+' },
+            TIME_BONUS: { icon: '⏰', color: '#00ff00', effect: 'time', value: 0, timeEffect: 5, name: '시간+', desc: '시간 보너스 (+5초)', shortName: '시간+' },
+            LIFE_BONUS: { icon: '❤️', color: '#ff1493', effect: 'life', value: 1, timeEffect: 0, name: '목숨+', desc: '목숨 회복 (+1)', shortName: '목숨+' }
+        };
+
+        // 방문자 체험기록
+        let visitHistory = JSON.parse(localStorage.getItem('eulerHistory')) || [];
+
+        // 메인으로 돌아가기
+        function backToMain() {
+            document.getElementById('mainSelection').style.display = 'flex';
+            document.getElementById('simulationContainer').style.display = 'none';
+            document.getElementById('challengeSelection').style.display = 'none';
+            document.getElementById('gameOverScreen').style.display = 'none';
+            resetGame();
+            if (racingTimer) {
+                clearInterval(racingTimer);
+                racingTimer = null;
+            }
+            racingStarted = false;
+        }
+
+        // 모드 선택
+        function selectMode(mode) {
+            playerName = document.getElementById('playerNameInput').value.trim() || 'Guest';
+            document.getElementById('currentPlayerDisplay').textContent = `플레이어: ${playerName}`;
+            
+            // 플레이어 프로필 불러오기 또는 생성
+            if (!playerProfiles[playerName]) {
+                playerProfiles[playerName] = {
+                    name: playerName,
+                    bestLongest: 0,
+                    bestShortest: 999,
+                    bestRacing: 0,
+                    bestSurvival: 0,  // 서바이벌 최고 기록
+                    survivalPlays: 0,  // 서바이벌 플레이 횟수
+                    totalPlays: 0,
+                    averageTime: 0,
+                    lastPlayed: new Date().toLocaleDateString(),
+                    registeredAt: Date.now()  // 등록 시간
+                };
+            }
+            currentPlayerProfile = playerProfiles[playerName];
+            currentPlayerProfile.totalPlays++;
+            savePlayerProfiles();
+            
+            if (mode === 'challenge') {
+                document.getElementById('mainSelection').style.display = 'none';
+                document.getElementById('challengeSelection').style.display = 'flex';
+            } else {
+                currentMode = mode;
+                document.getElementById('mainSelection').style.display = 'none';
+                document.getElementById('simulationContainer').style.display = 'flex';
+                
+                if (mode === 'racing') {
+                    setupRacingMode();
+                } else {
+                    document.getElementById('racingInfo').style.display = 'none';
+                    document.getElementById('currentMode').textContent = '디스크 체험';
+                }
+                
+                if (canvas && ctx) {
+                    gameState.diskX = canvas.width / 2;
+                    gameState.diskY = canvas.height / 2;
+                }
+            }
+        }
+
+        // 디스크 서바이벌 모드 설정
+        function setupRacingMode() {
+            // 플레이어 목록 확인
+            const profileKeys = Object.keys(playerProfiles);
+            if (profileKeys.length === 0) {
+                alert('먼저 도전 모드에서 플레이어를 생성하고 플레이해주세요!');
+                return;
+            }
+            
+            // 플레이어 선택 화면 표시
+            showRacingPlayerSelection();
+        }
+        
+        // 난이도 선택
+        function selectDifficulty(difficulty) {
+            racingDifficulty = difficulty;
+            // 모달 새로고침
+            closeRacingPlayerModal();
+            showRacingPlayerSelection();
+        }
+        
+        // 난이도 정보 텍스트
+        function getDifficultyInfo(difficulty) {
+            const setting = DIFFICULTY_SETTINGS[difficulty];
+            let info = `<strong>${setting.name} 난이도</strong><br>`;
+            info += `기본 시간: ${setting.baseTime}초 | `;
+            info += `시작 목숨: ${setting.startLives}개 | `;
+            info += `아이템: ${setting.itemInterval < 800 ? '많음' : setting.itemInterval < 1200 ? '보통' : '적음'} | `;
+            info += `장애물: ${setting.obstacleInterval < 1200 ? '많음' : setting.obstacleInterval < 2000 ? '보통' : '적음'} | `;
+            info += `속도: ${(setting.speedMultiplier * 100).toFixed(0)}%`;
+            return info;
+        }
+        
+        // 레이싱용 플레이어 선택 화면
+        function showRacingPlayerSelection() {
+            // 기존 플레이어에 registeredAt 추가 (없는 경우)
+            Object.keys(playerProfiles).forEach(name => {
+                if (!playerProfiles[name].registeredAt) {
+                    playerProfiles[name].registeredAt = Date.now() - Math.random() * 86400000; // 임시로 과거 시간 할당
+                }
+            });
+            
+            // 플레이어를 등록 시간 기준 최신순으로 정렬
+            const profileKeys = Object.keys(playerProfiles).sort((a, b) => {
+                const timeA = playerProfiles[a].registeredAt || 0;
+                const timeB = playerProfiles[b].registeredAt || 0;
+                return timeB - timeA;  // 최신이 먼저 (큰 값이 먼저)
+            });
+            
+            let html = '<div id="racingPlayerModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 10000;">';
+            html += '<div style="background: linear-gradient(135deg, #1a1a2e, #16213e); padding: 30px; border-radius: 20px; border: 2px solid #00d4ff; max-width: 700px; max-height: 90vh; overflow-y: auto;">';
+            html += '<h2 style="color: #00d4ff; margin-bottom: 20px; text-align: center;">🏁 디스크 서바이벌 설정</h2>';
+            
+            // 난이도 선택을 먼저 표시
+            html += '<div style="margin-bottom: 20px; padding: 15px; background: rgba(100,100,200,0.2); border-radius: 10px;">';
+            html += '<h3 style="color: #00d4ff; margin-bottom: 10px; text-align: center;">🎮 난이도 선택</h3>';
+            html += '<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;">';
+            
+            const difficulties = ['easiest', 'easy', 'medium', 'hard', 'hardest'];
+            difficulties.forEach(diff => {
+                const setting = DIFFICULTY_SETTINGS[diff];
+                const isSelected = diff === racingDifficulty;
+                html += `<button onclick="selectDifficulty('${diff}')" style="
+                    padding: 10px;
+                    background: ${isSelected ? 'rgba(0,212,255,0.5)' : 'rgba(255,255,255,0.1)'};
+                    border: 2px solid ${isSelected ? '#00d4ff' : 'transparent'};
+                    border-radius: 10px;
+                    color: white;
+                    cursor: pointer;
+                    transition: all 0.3s;
+                " onmouseover="this.style.background='rgba(0,212,255,0.3)'" 
+                   onmouseout="this.style.background='${isSelected ? 'rgba(0,212,255,0.5)' : 'rgba(255,255,255,0.1)'}'">
+                    <div style="font-weight: bold;">${setting.name}</div>
+                    <div style="font-size: 10px; margin-top: 5px;">⏱️ ${setting.baseTime}초</div>
+                </button>`;
+            });
+            
+            html += '</div>';
+            html += `<div id="difficultyInfo" style="margin-top: 10px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 5px; font-size: 12px; color: #aaa; text-align: center;">
+                ${getDifficultyInfo(racingDifficulty)}
+            </div>`;
+            html += '</div>';
+            
+            html += '<h3 style="color: #00ff88; margin-bottom: 10px;">플레이어 선택</h3>';
+            html += '<div style="display: grid; gap: 15px;">';
+            
+            profileKeys.forEach((name, index) => {
+                const profile = playerProfiles[name];
+                const avgTime = profile.averageTime || 0;
+                const playCount = profile.allTimes ? profile.allTimes.length : 0;
+                // 기본 15초 + 순위 보너스 계산 (미리보기용)
+                let baseTime = 15;
+                let bonusPreview = 0;
+                
+                // 간단한 순위 체크 (1-3등 중 하나라도 있으면 표시)
+                ['longest', 'shortest', 'target', 'survival'].forEach(category => {
+                    const categoryData = leaderboard[category] || [];
+                    const bestRecords = {};
+                    categoryData.forEach(record => {
+                        if (!bestRecords[record.name] || 
+                            (category === 'longest' || category === 'survival' ? record.time > bestRecords[record.name].time :
+                             category === 'shortest' ? record.time < bestRecords[record.name].time :
+                             record.error < bestRecords[record.name].error)) {
+                            bestRecords[record.name] = record;
+                        }
+                    });
+                    
+                    const sortedRecords = Object.values(bestRecords);
+                    sortedRecords.sort((a, b) => {
+                        if (category === 'longest' || category === 'survival') return b.time - a.time;
+                        if (category === 'shortest') return a.time - b.time;
+                        if (category === 'target') return a.error - b.error;
+                        return 0;
+                    });
+                    
+                    const rank = sortedRecords.findIndex(r => r.name === name) + 1;
+                    if (rank === 1) bonusPreview = Math.max(bonusPreview, 10);
+                    else if (rank === 2) bonusPreview = Math.max(bonusPreview, 7);
+                    else if (rank === 3) bonusPreview = Math.max(bonusPreview, 5);
+                });
+                
+                const racingTime = baseTime + bonusPreview;
+                
+                const isNewest = index === 0;
+                html += `<div style="background: ${isNewest ? 'rgba(255,215,0,0.15)' : 'rgba(255,255,255,0.1)'}; padding: 20px; border-radius: 15px; cursor: pointer; transition: all 0.3s; ${isNewest ? 'border: 2px solid #ffd700;' : ''}" 
+                         onclick="selectRacingPlayer('${name}')" 
+                         onmouseover="this.style.background='rgba(0,212,255,0.2)'" 
+                         onmouseout="this.style.background='${isNewest ? 'rgba(255,215,0,0.15)' : 'rgba(255,255,255,0.1)'}'">`;
+                html += `<h3 style="color: #00ff88; margin-bottom: 10px;">${name} ${isNewest ? '🆕' : ''}</h3>`;
+                html += '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px;">';
+                html += `<div>총 플레이: ${playCount}회</div>`;
+                html += `<div>서바이벌: ${profile.survivalPlays || 0}회</div>`;
+                html += `<div>최장 기록: ${profile.bestLongest.toFixed(1)}초</div>`;
+                html += `<div>서바이벌 최고: ${(profile.bestSurvival || 0).toFixed(1)}초</div>`;
+                html += '</div>';
+                html += `<div style="margin-top: 15px; padding: 10px; background: rgba(255,165,0,0.2); border-radius: 10px; text-align: center;">`;
+                html += `<strong style="color: #ffa500;">서바이벌 시작 시간: ${racingTime.toFixed(1)}초</strong>`;
+                if (bonusPreview > 0) {
+                    html += `<div style="color: #00ff88; font-size: 12px; margin-top: 5px;">🏆 순위 보너스: +${bonusPreview}초 포함</div>`;
+                }
+                html += '</div>';
+                html += '</div>';
+            });
+            
+            html += '</div>';
+            
+            html += '<button onclick="closeRacingPlayerModal()" style="margin-top: 20px; width: 100%; padding: 10px; background: #ff3333; border: none; border-radius: 10px; color: white; font-size: 16px; cursor: pointer;">취소</button>';
+            html += '</div></div>';
+            
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+        
+        // 레이싱 플레이어 선택
+        function selectRacingPlayer(name) {
+            currentPlayerProfile = playerProfiles[name];
+            playerName = name;
+            
+            // 난이도별 기본 시간 설정
+            const difficultySettings = DIFFICULTY_SETTINGS[racingDifficulty];
+            racingTime = difficultySettings.baseTime;
+            
+            // 순위 기반 보너스 시간 계산
+            let bonusTime = 0;
+            
+            // 각 순위표에서 플레이어의 순위 확인
+            ['longest', 'shortest', 'target', 'survival'].forEach(category => {
+                const categoryData = leaderboard[category] || [];
+                
+                // 플레이어별 최고 기록만 유지
+                const bestRecords = {};
+                categoryData.forEach(record => {
+                    const existing = bestRecords[record.name];
+                    if (!existing) {
+                        bestRecords[record.name] = record;
+                    } else {
+                        // 카테고리별 최고 기록 판단
+                        if (category === 'longest' || category === 'survival') {
+                            if (record.time > existing.time) {
+                                bestRecords[record.name] = record;
+                            }
+                        } else if (category === 'shortest') {
+                            if (record.time < existing.time) {
+                                bestRecords[record.name] = record;
+                            }
+                        } else if (category === 'target') {
+                            if (record.error < existing.error) {
+                                bestRecords[record.name] = record;
+                            }
+                        }
+                    }
+                });
+                
+                // 정렬된 순위 계산
+                const sortedRecords = Object.values(bestRecords);
+                sortedRecords.sort((a, b) => {
+                    if (category === 'longest' || category === 'survival') {
+                        return b.time - a.time;
+                    } else if (category === 'shortest') {
+                        return a.time - b.time;
+                    } else if (category === 'target') {
+                        return a.error - b.error;
+                    }
+                    return 0;
+                });
+                
+                // 플레이어 순위 찾기
+                const playerRank = sortedRecords.findIndex(record => record.name === name) + 1;
+                
+                // 순위별 보너스 시간 추가
+                if (playerRank === 1) {
+                    bonusTime = Math.max(bonusTime, 10); // 1등: +10초
+                } else if (playerRank === 2) {
+                    bonusTime = Math.max(bonusTime, 7);  // 2등: +7초
+                } else if (playerRank === 3) {
+                    bonusTime = Math.max(bonusTime, 5);  // 3등: +5초
+                }
+            });
+            
+            // 보너스 시간 적용
+            racingBonusTime = bonusTime;
+            racingTime += bonusTime;
+            
+            // 보너스 알림 표시
+            if (bonusTime > 0) {
+                console.log(`🏆 순위 보너스 +${bonusTime}초! 총 시작 시간: ${racingTime}초`);
+            }
+            
+            // 모달 닫기
+            closeRacingPlayerModal();
+            
+            // 서바이벌 모드 시작
+            racingMode = true;
+            racingStarted = false;
+            survivalTime = 0;
+            racingScore = 0;
+            racingLives = difficultySettings.startLives || 3;  // 난이도별 목숨
+            obstacles = [];
+            items = [];
+            gameSpeed = 2;
+            
+            document.getElementById('racingInfo').style.display = 'block';
+            const diffName = DIFFICULTY_SETTINGS[racingDifficulty].name;
+            document.getElementById('currentMode').textContent = `디스크 서바이벌 - ${playerName} (${diffName})`;
+            document.getElementById('gameStatus').classList.add('racing');
+            document.getElementById('startRacingBtn').style.display = 'block';
+            
+            // 시간 표시 (보너스 포함)
+            let timerText = racingTime.toFixed(1) + 's';
+            if (racingBonusTime > 0) {
+                timerText += ` (🏆 +${racingBonusTime}초)`;
+            }
+            document.getElementById('racingTimer').textContent = timerText;
+            
+            if (canvas) {
+                playerDisk.x = canvas.width / 2 - playerDisk.radius;
+                playerDisk.y = canvas.height - 120;
+                playerDisk.groundY = canvas.height - 120;
+                playerDisk.angularVelocity = 500;
+                playerDisk.mass = 1;
+                playerDisk.friction = 0.01;
+                playerDisk.isJumping = false;
+                playerDisk.jumpVelocity = 0;
+            }
+            
+            alert(`${playerName}님으로 서바이벌을 시작합니다!\n시작 시간: ${racingTime.toFixed(1)}초\n평균 기록: ${currentPlayerProfile.averageTime.toFixed(1)}초`);
+        }
+        
+        // 모달 닫기
+        function closeRacingPlayerModal() {
+            const modal = document.getElementById('racingPlayerModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+        
+        // 플레이어 목록 표시
+        function showPlayerList() {
+            const profileKeys = Object.keys(playerProfiles);
+            
+            if (profileKeys.length === 0) {
+                alert('등록된 플레이어가 없습니다.');
+                return;
+            }
+            
+            let html = '<div id="playerListModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 10000;">';
+            html += '<div style="background: linear-gradient(135deg, #1a1a2e, #16213e); padding: 30px; border-radius: 20px; border: 2px solid #00d4ff; max-width: 600px; max-height: 80vh; overflow-y: auto;">';
+            html += '<h2 style="color: #00d4ff; margin-bottom: 20px; text-align: center;">📋 플레이어 목록</h2>';
+            html += '<div style="display: grid; gap: 10px;">';
+            
+            profileKeys.forEach(name => {
+                const profile = playerProfiles[name];
+                html += `<div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">`;
+                html += `<div>`;
+                html += `<h3 style="color: #00ff88; margin: 0;">${name}</h3>`;
+                html += `<div style="color: #aaa; font-size: 12px; margin-top: 5px;">`;
+                html += `플레이: ${profile.totalPlays || 0}회 | 평균: ${(profile.averageTime || 0).toFixed(1)}초 | 최고: ${(profile.bestLongest || 0).toFixed(1)}초`;
+                html += `</div>`;
+                html += `</div>`;
+                html += `<button onclick="deletePlayer('${name}')" style="padding: 5px 10px; background: #ff4444; border: none; border-radius: 5px; color: white; cursor: pointer;">삭제</button>`;
+                html += `</div>`;
+            });
+            
+            html += '</div>';
+            html += '<button onclick="closePlayerListModal()" style="margin-top: 20px; width: 100%; padding: 10px; background: #4CAF50; border: none; border-radius: 10px; color: white; font-size: 16px; cursor: pointer;">닫기</button>';
+            html += '</div></div>';
+            
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+        
+        // 플레이어 목록 모달 닫기
+        function closePlayerListModal() {
+            const modal = document.getElementById('playerListModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+        
+        // 개별 플레이어 삭제
+        function deletePlayer(name) {
+            if (confirm(`${name} 플레이어를 삭제하시겠습니까?\n모든 기록이 삭제됩니다.`)) {
+                delete playerProfiles[name];
+                savePlayerProfiles();
+                
+                // 순위표에서도 제거
+                const leaderboard = JSON.parse(localStorage.getItem('eulerLeaderboard')) || {
+                    longest: [],
+                    shortest: [],
+                    target: [],
+                    survival: []
+                };
+                
+                for (let key in leaderboard) {
+                    leaderboard[key] = leaderboard[key].filter(record => record.name !== name);
+                }
+                
+                localStorage.setItem('eulerLeaderboard', JSON.stringify(leaderboard));
+                
+                // 현재 플레이어면 초기화
+                if (currentPlayerProfile && currentPlayerProfile.name === name) {
+                    currentPlayerProfile = null;
+                    playerName = 'Guest';
+                }
+                
+                closePlayerListModal();
+                showPlayerList();
+                updateLeaderboard();
+            }
+        }
+        
+        // 전체 플레이어 초기화
+        function clearAllPlayers() {
+            if (confirm('모든 플레이어 데이터를 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다!')) {
+                if (confirm('정말로 모든 데이터를 삭제하시겠습니까?')) {
+                    playerProfiles = {};
+                    currentPlayerProfile = null;
+                    playerName = 'Guest';
+                    
+                    localStorage.removeItem('eulerProfiles');
+                    localStorage.removeItem('eulerLeaderboard');
+                    localStorage.removeItem('eulerHistory');
+                    
+                    updateLeaderboard();
+                    alert('모든 데이터가 초기화되었습니다.');
+                }
+            }
+        }
+
+        // 레이싱 게임 시작
+        function startRacingGame() {
+            if (racingStarted) return;
+            
+            racingStarted = true;
+            survivalTime = 0;
+            racingScore = 0;
+            obstacles = [];
+            items = [];
+            gameSpeed = 2;
+            lastObstacleTime = Date.now();
+            lastItemTime = Date.now();
+            
+            // 플레이어 초기화
+            playerDisk.angularVelocity = 500;
+            playerDisk.isJumping = false;
+            playerDisk.jumpVelocity = 0;
+            if (canvas) {
+                playerDisk.x = canvas.width / 2 - playerDisk.radius;
+                playerDisk.y = playerDisk.groundY;
+            }
+            
+            document.getElementById('startRacingBtn').style.display = 'none';
+            
+            // 레이싱 타이머 시작
+            if (racingTimer) clearInterval(racingTimer);
+            racingTimer = setInterval(updateRacing, 100);
+        }
+
+        // 레이싱 업데이트
+        function updateRacing() {
+            if (!racingStarted) return;
+            
+            // 시간 감소
+            racingTime -= 0.1;
+            survivalTime += 0.1;
+            
+            // 시간이 3-4초 남았을 때 긴급 플러스 아이템 생성
+            if (!emergencyItemSpawned && racingTime > 0 && racingTime <= 3.5) {
+                createItem(true);  // 강제로 플러스 아이템 생성
+                emergencyItemSpawned = true;
+                
+                // 2초 후 다시 생성 가능하게
+                setTimeout(() => {
+                    emergencyItemSpawned = false;
+                }, 2000);
+            }
+            
+            // 회전 속도 감소 (마찰) - 항상 양수 유지
+            playerDisk.angularVelocity = Math.abs(playerDisk.angularVelocity * 0.995);
+            
+            // 회전 속도에 따른 시간 감소 가속
+            if (playerDisk.angularVelocity < 100) {
+                racingTime -= 0.05; // 회전이 느려지면 시간이 더 빨리 감소
+                playerDisk.angularVelocity = 0; // 회전 멈춤
+            }
+            
+            document.getElementById('racingTimer').textContent = Math.max(0, racingTime).toFixed(1) + 's';
+            document.getElementById('survivalTime').textContent = survivalTime.toFixed(1);
+            document.getElementById('rotationSpeed').textContent = Math.floor(playerDisk.angularVelocity);
+            document.getElementById('diskSize').textContent = playerDisk.radius;
+            
+            // 난이도 증가 (더 빠르게)
+            if (survivalTime > 5) gameSpeed = 4;
+            if (survivalTime > 10) gameSpeed = 5;
+            if (survivalTime > 15) gameSpeed = 6;
+            if (survivalTime > 20) gameSpeed = 7;
+            if (survivalTime > 30) gameSpeed = 8;
+            
+            // 난이도별 설정 가져오기
+            const diffSettings = DIFFICULTY_SETTINGS[racingDifficulty];
+            
+            // 장애물 생성 (난이도별 빈도)
+            if (Date.now() - lastObstacleTime > diffSettings.obstacleInterval) {
+                createObstacle();
+                
+                // 최상 난이도는 추가 장애물 많이 생성
+                if (racingDifficulty === 'hardest') {
+                    if (Math.random() < 0.6) {  // 60% 확률로 추가 장애물
+                        setTimeout(() => createObstacle(), 100);
+                    }
+                    if (Math.random() < 0.3) {  // 30% 확률로 또 추가
+                        setTimeout(() => createObstacle(), 200);
+                    }
+                }
+                // 상 난이도는 추가 장애물
+                else if (racingDifficulty === 'hard') {
+                    if (Math.random() < 0.4) {  // 40% 확률
+                        setTimeout(() => createObstacle(), 150);
+                    }
+                }
+                // 중 난이도는 가끔 추가
+                else if (racingDifficulty === 'medium' && Math.random() < 0.2) {
+                    setTimeout(() => createObstacle(), 200);
+                }
+                
+                lastObstacleTime = Date.now();
+            }
+            
+            // 아이템 생성 (난이도별 빈도)
+            if (Date.now() - lastItemTime > diffSettings.itemInterval) {
+                createItem();
+                // 난이도별 추가 아이템 생성 확률
+                if (Math.random() < diffSettings.itemBonus) {
+                    setTimeout(() => createItem(), 300);
+                }
+                lastItemTime = Date.now();
+            }
+            
+            // 시간 종료
+            if (racingTime <= 0 || playerDisk.angularVelocity <= 10) {
+                endRacing();
+            }
+        }
+
+        // 장애물 생성
+        function createObstacle() {
+            if (!canvas) return;
+            
+            const diffSettings = DIFFICULTY_SETTINGS[racingDifficulty];
+            const types = Object.keys(OBSTACLE_TYPES);
+            const typeKey = types[Math.floor(Math.random() * types.length)];
+            const type = OBSTACLE_TYPES[typeKey];
+            
+            const obstacle = {
+                x: type.type === 'jump_only' ? 
+                    Math.random() * (canvas.width - type.width) : 
+                    Math.random() * (canvas.width - (typeof type.width === 'number' ? type.width : 100)),
+                y: -100,
+                width: type.width,
+                height: type.height,
+                speed: (gameSpeed + Math.random() * 1.5) * diffSettings.speedMultiplier,
+                color: type.color,
+                type: type.type,
+                name: type.name,
+                glow: type.glow || false,
+                moveDirection: type.type === 'moving' ? (Math.random() > 0.5 ? 1 : -1) : 0,
+                moveSpeed: type.type === 'moving' ? 3 * diffSettings.speedMultiplier : 0
+            };
+            
+            if (obstacle.type === 'double') {
+                obstacles.push(obstacle);
+                obstacles.push({...obstacle, x: obstacle.x + 100});
+            } else {
+                obstacles.push(obstacle);
+            }
+        }
+
+        // 아이템 생성
+        function createItem(forceBonus = false) {
+            if (!canvas) return;
+            
+            const diffSettings = DIFFICULTY_SETTINGS[racingDifficulty];
+            
+            // 난이도별 가중치 조정
+            const weightedTypes = [];
+            const bonusWeight = diffSettings.bonusItemWeight;
+            const minusWeight = diffSettings.minusItemWeight || 1;
+            
+            // 시간이 3-4초 남았거나 forceBonus가 true면 무조건 플러스 아이템
+            if (forceBonus || (racingTime > 0 && racingTime <= 4)) {
+                // 긴급 플러스 아이템만 추가
+                weightedTypes.push('TIME_BONUS');    // +5초
+                weightedTypes.push('TIME_BONUS');    // +5초
+                weightedTypes.push('SPEED_BOOST');   // +5초
+                weightedTypes.push('RADIUS_DOWN');   // +3초
+                weightedTypes.push('FRICTION_DOWN'); // +3초
+                
+                const type = weightedTypes[Math.floor(Math.random() * weightedTypes.length)];
+                items.push({
+                    x: Math.random() * (canvas.width - 100) + 50,
+                    y: -50,
+                    type: type,
+                    radius: 25,  // 조금 더 크게
+                    speed: gameSpeed * diffSettings.speedMultiplier * 0.8  // 조금 더 천천히
+                });
+                return;
+            }
+            
+            // 난이도별 아이템 비율 조정
+            if (racingDifficulty === 'hardest') {
+                // 최상: 마이너스 70%, 플러스 30% (실력으로 플러스 획득 가능)
+                for (let i = 0; i < 7; i++) {
+                    weightedTypes.push('RADIUS_UP');  // -3초
+                    weightedTypes.push('MASS_UP');    // -2초
+                    weightedTypes.push('FRICTION_UP'); // -2초
+                }
+                for (let i = 0; i < 3; i++) {
+                    weightedTypes.push('RADIUS_DOWN');  // +3초
+                    weightedTypes.push('TIME_BONUS');   // +5초
+                    weightedTypes.push('FRICTION_DOWN'); // +3초
+                }
+            } else if (racingDifficulty === 'hard') {
+                // 상: 마이너스 60%, 플러스 40%
+                for (let i = 0; i < 6; i++) {
+                    weightedTypes.push('RADIUS_UP');
+                    weightedTypes.push('MASS_UP');
+                    weightedTypes.push('FRICTION_UP');
+                }
+                for (let i = 0; i < 4; i++) {
+                    weightedTypes.push('RADIUS_DOWN');
+                    weightedTypes.push('TIME_BONUS');
+                    weightedTypes.push('FRICTION_DOWN');
+                }
+            } else if (racingDifficulty === 'medium') {
+                // 중: 마이너스 60%, 플러스 40%
+                for (let i = 0; i < 6; i++) {
+                    weightedTypes.push('RADIUS_UP');
+                    weightedTypes.push('MASS_UP');
+                    weightedTypes.push('FRICTION_UP');
+                }
+                for (let i = 0; i < 4; i++) {
+                    weightedTypes.push('RADIUS_DOWN');
+                    weightedTypes.push('TIME_BONUS');
+                    weightedTypes.push('FRICTION_DOWN');
+                }
+            } else if (racingDifficulty === 'easy') {
+                // 하: 마이너스 30%, 플러스 70%
+                for (let i = 0; i < 3; i++) {
+                    weightedTypes.push('RADIUS_UP');
+                    weightedTypes.push('MASS_UP');
+                }
+                for (let i = 0; i < 7; i++) {
+                    weightedTypes.push('RADIUS_DOWN');
+                    weightedTypes.push('TIME_BONUS');
+                    weightedTypes.push('FRICTION_DOWN');
+                    weightedTypes.push('SPEED_BOOST');
+                }
+            } else {
+                // 최하: 마이너스 20%, 플러스 80%
+                for (let i = 0; i < 2; i++) {
+                    weightedTypes.push('RADIUS_UP');
+                }
+                for (let i = 0; i < 8; i++) {
+                    weightedTypes.push('RADIUS_DOWN');
+                    weightedTypes.push('TIME_BONUS');
+                    weightedTypes.push('FRICTION_DOWN');
+                    weightedTypes.push('SPEED_BOOST');
+                }
+            }
+            
+            // 하트 아이템 (난이도별 확률)
+            if (Math.random() < diffSettings.heartItemChance) {
+                weightedTypes.push('LIFE_BONUS');
+                weightedTypes.push('LIFE_BONUS');  // 2개 추가하여 확률 증가
+            }
+            
+            const type = weightedTypes[Math.floor(Math.random() * weightedTypes.length)];
+            items.push({
+                x: Math.random() * (canvas.width - 100) + 50,
+                y: -50,
+                type: type,
+                radius: 20,
+                speed: gameSpeed * diffSettings.speedMultiplier
+            });
+        }
+
+        // 데미지 효과 표시
+        let damageFlashActive = false;
+        function showDamageEffect() {
+            // 화면 빨간색 플래시 (더 천천히)
+            damageFlashActive = true;
+            let flashCount = 0;
+            const flashInterval = setInterval(() => {
+                flashCount++;
+                if (flashCount >= 6) {
+                    clearInterval(flashInterval);
+                    damageFlashActive = false;
+                }
+            }, 150);  // 더 천천히 깜빡임
+        }
+        
+        // 장애물 효과 적용
+        function applyObstacleEffect(type) {
+            switch(type) {
+                case 'friction_up':
+                    racingTime -= 2;
+                    showTimeChange(-2, playerDisk.x + playerDisk.radius, playerDisk.y);
+                    break;
+                case 'mass_up':
+                    racingTime -= 2;
+                    showTimeChange(-2, playerDisk.x + playerDisk.radius, playerDisk.y);
+                    break;
+                case 'radius_down':
+                    racingTime -= 1;
+                    showTimeChange(-1, playerDisk.x + playerDisk.radius, playerDisk.y);
+                    break;
+                case 'speed_down':
+                    racingTime -= 1.5;
+                    showTimeChange(-1.5, playerDisk.x + playerDisk.radius, playerDisk.y);
+                    break;
+                case 'energy_drain':
+                    racingTime -= 3;
+                    playerDisk.angularVelocity *= 0.7; // 회전 속도도 감소
+                    showTimeChange(-3, playerDisk.x + playerDisk.radius, playerDisk.y);
+                    break;
+                case 'gravity_zone':
+                    racingTime -= 2.5;
+                    showTimeChange(-2.5, playerDisk.x + playerDisk.radius, playerDisk.y);
+                    break;
+            }
+        }
+        
+        // 시간 변화 표시
+        function showTimeChange(amount, x, y) {
+            const elem = document.createElement('div');
+            elem.className = amount > 0 ? 'time-change positive' : 'time-change negative';
+            elem.textContent = (amount > 0 ? '+' : '') + amount.toFixed(1) + 's';
+            elem.style.left = x + 'px';
+            elem.style.top = y + 'px';
+            document.body.appendChild(elem);
+            setTimeout(() => elem.remove(), 1000);
+        }
+
+        // 레이싱 종료
+        function endRacing() {
+            racingStarted = false;
+            if (racingTimer) {
+                clearInterval(racingTimer);
+                racingTimer = null;
+            }
+            
+            // 생존 시간이 최종 점수
+            document.getElementById('finalSurvivalTime').textContent = survivalTime.toFixed(1);
+            document.getElementById('gameOverScreen').style.display = 'flex';
+            
+            // 점수 저장 (생존 시간 기준)
+            saveRacingScore();
+        }
+
+        // 서바이벌 점수 저장
+        function saveRacingScore() {
+            console.log('서바이벌 기록 저장 시작:', { 
+                playerName, 
+                survivalTime: survivalTime.toFixed(1),
+                difficulty: racingDifficulty 
+            });
+            
+            // 방문자 체험기록 추가
+            addVisitHistory(playerName, '서바이벌', survivalTime);
+            
+            // 플레이어 프로필 업데이트
+            if (currentPlayerProfile) {
+                // 서바이벌 플레이 횟수 증가
+                currentPlayerProfile.survivalPlays = (currentPlayerProfile.survivalPlays || 0) + 1;
+                
+                // 난이도별 최고 기록 저장
+                if (!currentPlayerProfile.bestSurvivalByDifficulty) {
+                    currentPlayerProfile.bestSurvivalByDifficulty = {};
+                }
+                
+                // 현재 난이도 최고 기록 업데이트
+                const difficultyBest = currentPlayerProfile.bestSurvivalByDifficulty[racingDifficulty] || 0;
+                if (survivalTime > difficultyBest) {
+                    currentPlayerProfile.bestSurvivalByDifficulty[racingDifficulty] = survivalTime;
+                }
+                
+                // 전체 최고 기록 업데이트
+                if (!currentPlayerProfile.bestSurvival || survivalTime > currentPlayerProfile.bestSurvival) {
+                    currentPlayerProfile.bestSurvival = survivalTime;
+                    currentPlayerProfile.bestSurvivalDifficulty = racingDifficulty;
+                }
+                
+                // 최근 10개 플레이 기록 저장
+                if (!currentPlayerProfile.recentSurvivalPlays) {
+                    currentPlayerProfile.recentSurvivalPlays = [];
+                }
+                currentPlayerProfile.recentSurvivalPlays.unshift({
+                    time: survivalTime,
+                    difficulty: racingDifficulty,
+                    date: new Date().toISOString()
+                });
+                currentPlayerProfile.recentSurvivalPlays = currentPlayerProfile.recentSurvivalPlays.slice(0, 10);
+                
+                currentPlayerProfile.lastPlayed = new Date().toLocaleDateString();
+                savePlayerProfiles();
+            }
+            
+            // 중복 이름 처리 - 최고 기록만 유지
+            const existingIndex = leaderboard.survival.findIndex(r => r.name === playerName);
+            const record = {
+                name: playerName,
+                time: survivalTime,
+                difficulty: racingDifficulty,
+                date: new Date().toLocaleDateString()
+            };
+            
+            if (existingIndex !== -1) {
+                if (survivalTime > leaderboard.survival[existingIndex].time) {
+                    leaderboard.survival[existingIndex] = record;
+                }
+            } else {
+                leaderboard.survival.push(record);
+            }
+            
+            leaderboard.survival.sort((a, b) => b.time - a.time);
+            leaderboard.survival = leaderboard.survival.slice(0, 10);
+            const rank = leaderboard.survival.findIndex(r => r.name === playerName && Math.abs(r.time - survivalTime) < 0.1) + 1;
+            
+            localStorage.setItem('eulerSurvival', JSON.stringify(leaderboard.survival));
+            updateLeaderboard();
+            
+            // 순위 및 프로필 정보 표시
+            const rankMessage = rank > 0 ? `\n레이싱 순위: ${rank}위!` : '';
+            const profileMessage = currentPlayerProfile ? `\n최고 기록: ${currentPlayerProfile.bestRacing.toFixed(1)}초` : '';
+            setTimeout(() => {
+                alert(`생존 시간: ${survivalTime.toFixed(1)}초${rankMessage}${profileMessage}`);
+            }, 100);
+        }
+
+        // 레이싱 재시작
+        function restartRacing() {
+            console.log('서바이벌 재시작');
+            document.getElementById('gameOverScreen').style.display = 'none';
+            
+            const diffSettings = DIFFICULTY_SETTINGS[racingDifficulty];
+            
+            // 변수 초기화
+            racingStarted = false;
+            emergencyItemSpawned = false;  // 긴급 아이템 플래그 초기화
+            // 난이도별 기본 시간으로 재설정
+            racingTime = diffSettings.baseTime + racingBonusTime;
+            survivalTime = 0;
+            racingScore = 0;
+            racingLives = diffSettings.startLives || 3;  // 난이도별 목숨
+            obstacles = [];
+            items = [];
+            gameSpeed = 2;
+            lastObstacleTime = 0;
+            lastItemTime = 0;
+            damageFlashActive = false;
+            invincibleTime = 0;
+            
+            // 플레이어 디스크 초기화
+            if (canvas) {
+                playerDisk.x = canvas.width / 2 - playerDisk.radius;
+                playerDisk.y = playerDisk.groundY;
+                playerDisk.angularVelocity = 500;
+                playerDisk.isJumping = false;
+                playerDisk.jumpVelocity = 0;
+            }
+            
+            // 타이머 정리
+            if (racingTimer) {
+                clearInterval(racingTimer);
+                racingTimer = null;
+            }
+            
+            // UI 업데이트
+            document.getElementById('racingTimer').textContent = racingTime.toFixed(1) + 's';
+            document.getElementById('startRacingBtn').style.display = 'block';
+            updateRacingUI();
+            
+            // 게임 즉시 시작 (스페이스바 없이)
+            setTimeout(() => {
+                startRacing();
+            }, 100);
+            
+            // 타이머 초기화
+            if (racingTimer) {
+                clearInterval(racingTimer);
+                racingTimer = null;
+            }
+            
+            // 파티클 초기화
+            gameState.particles = [];
+        }
+
+        // 도전 시작
+        function startChallenge(type) {
+            // 플레이어 이름 확인
+            const playerName = document.getElementById('playerNameInput').value.trim();
+            if (!playerName) {
+                alert('플레이어 이름을 입력해주세요!');
+                return;
+            }
+            
+            // 플레이어 프로필 불러오기 또는 생성
+            if (!playerProfiles[playerName]) {
+                playerProfiles[playerName] = {
+                    name: playerName,
+                    bestLongest: 0,
+                    bestShortest: 999,
+                    bestRacing: 0,
+                    bestSurvival: 0,
+                    survivalPlays: 0,
+                    bestTarget: 999,
+                    totalPlays: 0,
+                    averageTime: 0,
+                    allTimes: [],
+                    lastPlayed: new Date().toLocaleDateString(),
+                    registeredAt: Date.now()
+                };
+            }
+            currentPlayerProfile = playerProfiles[playerName];
+            currentPlayerProfile.totalPlays++;
+            
+            challengeType = type;
+            currentMode = 'challenge';
+            
+            if (type === 'target') {
+                targetTimeValue = parseInt(document.getElementById('targetTimeInput').value) || 10;
+                document.getElementById('targetDisplay').style.display = 'block';
+                document.getElementById('targetTime').textContent = targetTimeValue + 's';
+                document.getElementById('challengeInfo').textContent = `목표: ${targetTimeValue}초`;
+            } else if (type === 'longest') {
+                document.getElementById('challengeInfo').textContent = '최장 시간 도전';
+                document.getElementById('targetDisplay').style.display = 'none';
+            } else if (type === 'shortest') {
+                document.getElementById('challengeInfo').textContent = '최단 시간 도전';
+                document.getElementById('targetDisplay').style.display = 'none';
+            }
+            
+            document.getElementById('currentMode').textContent = `도전 모드 - ${playerName}`;
+            document.getElementById('challengeSelection').style.display = 'none';
+            document.getElementById('simulationContainer').style.display = 'flex';
+            
+            if (canvas && ctx) {
+                gameState.diskX = canvas.width / 2;
+                gameState.diskY = canvas.height / 2;
+            }
+            
+            savePlayerProfiles();
+        }
+
+        // 순위표 탭 전환
+        function switchRankTab(tab) {
+            currentRankTab = tab;
+            document.querySelectorAll('.rank-tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.tab === tab);
+            });
+            updateLeaderboard();
+        }
+
+        // 순위표 업데이트
+        function updateLeaderboard() {
+            const rankList = document.getElementById('rankList');
+            const data = leaderboard[currentRankTab] || [];
+            
+            if (data.length === 0) {
+                rankList.innerHTML = '<div style="text-align:center; opacity:0.5;">기록 없음</div>';
+                return;
+            }
+            
+            // 플레이어별 최고 기록만 유지
+            const bestRecords = {};
+            data.forEach(record => {
+                const existing = bestRecords[record.name];
+                if (!existing) {
+                    bestRecords[record.name] = record;
+                } else {
+                    // 분야별 최고 기록 판단
+                    if (currentRankTab === 'longest') {
+                        if (record.time > existing.time) {
+                            bestRecords[record.name] = record;
+                        }
+                    } else if (currentRankTab === 'shortest') {
+                        if (record.time < existing.time) {
+                            bestRecords[record.name] = record;
+                        }
+                    } else if (currentRankTab === 'target') {
+                        if (record.error < existing.error) {
+                            bestRecords[record.name] = record;
+                        }
+                    } else if (currentRankTab === 'survival') {
+                        if (record.time > existing.time) {
+                            bestRecords[record.name] = record;
+                        }
+                    }
+                }
+            });
+            
+            // 객체를 배열로 변환하고 정렬
+            const uniqueData = Object.values(bestRecords);
+            uniqueData.sort((a, b) => {
+                if (currentRankTab === 'longest' || currentRankTab === 'survival') {
+                    return b.time - a.time; // 내림차순
+                } else if (currentRankTab === 'shortest') {
+                    return a.time - b.time; // 오름차순
+                } else if (currentRankTab === 'target') {
+                    return a.error - b.error; // 오차 오름차순
+                }
+                return 0;
+            });
+            
+            rankList.innerHTML = uniqueData.slice(0, 5).map((record, index) => {
+                const rankClass = index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : '';
+                let value;
+                if (currentRankTab === 'target') {
+                    value = `오차: ${record.error.toFixed(1)}s`;
+                } else if (currentRankTab === 'survival') {
+                    value = `생존: ${record.time.toFixed(1)}s`;
+                } else {
+                    value = `${record.time.toFixed(1)}s`;
+                }
+                return `
+                    <div class="rank-item ${rankClass}">
+                        <span>${index + 1}. ${record.name}</span>
+                        <span>${value}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 디스크 발사
+        function launchDisk() {
+            if (gameState.isSpinning) return;
+
+            const speed = parseInt(document.getElementById('initialSpeed').value);
+            const angle = parseInt(document.getElementById('launchAngle').value);
+            const radius = parseInt(document.getElementById('diskRadius').value);
+            const mass = parseFloat(document.getElementById('diskMass').value);
+            const airResistance = parseFloat(document.getElementById('airResistance').value);
+            const friction = parseFloat(document.getElementById('frictionCoeff').value);
+
+            gameState.diskRadius = radius;
+            gameState.diskMass = mass;
+            gameState.airResistance = airResistance;
+            gameState.friction = friction;
+            
+            // 속도 영향력 증가 (기존 그대로 사용에서 1.5배 증폭)
+            gameState.angularVelocity = speed * 1.5;
+            
+            // 각도 영향력 증가 (낮은 각도일수록 더 오래 회전)
+            const angleFactor = 1 + (45 - angle) / 45; // 0도에서 2배, 45도에서 1배, 90도에서 0배
+            gameState.angularVelocity *= angleFactor;
+            
+            gameState.tiltAngle = angle * Math.PI / 180;
+            gameState.isSpinning = true;
+            gameState.spinStartTime = Date.now();
+            gameState.currentSpinTime = 0;
+            
+            createLaunchParticles();
+        }
+
+        // 파티클 생성
+        function createLaunchParticles() {
+            for (let i = 0; i < 20; i++) {
+                gameState.particles.push({
+                    x: gameState.diskX,
+                    y: gameState.diskY,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: (Math.random() - 0.5) * 10,
+                    life: 1.0,
+                    color: `hsl(${Math.random() * 60 + 200}, 100%, 70%)`
+                });
+            }
+        }
+
+        // 물리 업데이트
+        function updatePhysics(deltaTime) {
+            if (!gameState.isSpinning && !racingMode) return;
+
+            if (!racingMode) {
+                const surface = SURFACE_PROPERTIES[gameState.surfaceType];
+                
+                // 변수 영향력 증가 (더 극단적으로)
+                // 질량 효과 (더 무거우면 더 오래 회전 - 관성 모멘트)
+                const massFactor = Math.pow(gameState.diskMass, 0.8); // 질량의 0.8승에 비례
+                
+                // 반지름 효과 (더 크면 더 오래 회전 - 관성 모멘트는 반지름의 제곱에 비례)
+                const radiusFactor = Math.pow(gameState.diskRadius / 50, 1.5); // 반지름의 1.5승에 비례
+                
+                // 공기 저항 효과 증가 (속도의 제곱에 비례)
+                const airDamping = 1 - (gameState.airResistance * deltaTime * Math.pow(gameState.angularVelocity / 100, 0.5));
+                
+                // 마찰 효과 증가 (질량과 반지름이 클수록 마찰 저항 감소)
+                const frictionDamping = 1 - (gameState.friction * deltaTime * 30 / (massFactor * radiusFactor));
+                
+                // 전체 감속 적용
+                gameState.angularVelocity *= airDamping * frictionDamping;
+
+                // 회전 시간 업데이트
+                gameState.currentSpinTime = (Date.now() - gameState.spinStartTime) / 1000;
+                document.getElementById('spinTime').textContent = gameState.currentSpinTime.toFixed(1) + 's';
+
+                // 회전 종료 체크
+                if (gameState.angularVelocity < 10) {
+                    endSpin();
+                }
+            } else if (racingStarted) {
+                // 서바이벌 모드 물리
+                updateRacingPhysics();
+            }
+
+            // 파티클 업데이트
+            gameState.particles = gameState.particles.filter(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.5;
+                p.life -= 0.02;
+                return p.life > 0;
+            });
+        }
+
+        // 레이싱 물리 업데이트
+        function updateRacingPhysics() {
+            // 디스크 회전 속도 관리 (시간이 끝나면 점점 느려짐)
+            if (racingTime <= 0 && playerDisk.angularVelocity > 0) {
+                playerDisk.angularVelocity *= 0.98;
+                if (playerDisk.angularVelocity < 1) {
+                    playerDisk.angularVelocity = 0;
+                }
+            }
+            
+            // 점프 물리 (높은 점프)
+            if (playerDisk.isJumping) {
+                playerDisk.jumpVelocity += 1.8; // 중력 감소로 더 높은 점프
+                playerDisk.y += playerDisk.jumpVelocity;
+                
+                // 점프 중 회전 가속
+                playerDisk.angularVelocity = Math.abs(playerDisk.angularVelocity) * 1.02;
+                
+                // 점프 트레일 효과
+                if (Math.random() < 0.3) {
+                    gameState.particles.push({
+                        x: playerDisk.x + playerDisk.radius,
+                        y: playerDisk.y + playerDisk.radius * 2,
+                        vx: (Math.random() - 0.5) * 3,
+                        vy: Math.random() * 2,
+                        life: 0.8,
+                        color: `hsl(${180 + Math.random() * 60}, 100%, 70%)`
+                    });
+                }
+                
+                if (playerDisk.y >= playerDisk.groundY) {
+                    playerDisk.y = playerDisk.groundY;
+                    playerDisk.isJumping = false;
+                    playerDisk.jumpVelocity = 0;
+                    
+                    // 착지 효과
+                    for (let i = 0; i < 20; i++) {
+                        const angle = (Math.PI * 2 * i) / 20;
+                        gameState.particles.push({
+                            x: playerDisk.x + playerDisk.radius,
+                            y: playerDisk.y + playerDisk.radius * 2,
+                            vx: Math.cos(angle) * 5,
+                            vy: Math.sin(angle) * 3 - 2,
+                            life: 1,
+                            color: '#00d4ff'
+                        });
+                    }
+                }
+            }
+            
+            // 장애물 이동
+            obstacles = obstacles.filter(obs => {
+                obs.y += obs.speed;
+                
+                // 움직이는 장애물
+                if (obs.type === 'moving') {
+                    obs.x += obs.moveSpeed * obs.moveDirection;
+                    if (obs.x <= 0 || obs.x >= canvas.width - obs.width) {
+                        obs.moveDirection *= -1;
+                    }
+                }
+                
+                // 충돌 검사
+                if (checkCollision(playerDisk, obs) && !obs.hit) {
+                    if (obs.type === 'jump_only') {
+                        // 점프 전용 장애물
+                        if (!playerDisk.isJumping) {
+                            // 점프하지 않았으면 충돌
+                            racingLives--;
+                            showDamageEffect();
+                            obs.hit = true; // 충돌 표시
+                            
+                            if (racingLives <= 0) {
+                                endRacing();
+                            }
+                        } else {
+                            // 점프 중이면 통과 성공
+                            obs.passed = true; // 통과 표시
+                        }
+                    } else {
+                        // 일반 장애물 (점프해도 충돌)
+                        if (!playerDisk.isJumping) {
+                            // 바닥에서 충돌
+                            racingLives--;
+                            showDamageEffect();
+                            applyObstacleEffect(obs.type);
+                            obs.hit = true; // 충돌 표시
+                            
+                            if (racingLives <= 0) {
+                                endRacing();
+                            }
+                        }
+                        // 점프 중이면 통과 (일반 장애물은 점프로 피할 수 있음)
+                    }
+                }
+                
+                return obs.y < canvas.height + 50;
+            });
+            
+            // 아이템 이동
+            items = items.filter(item => {
+                item.y += item.speed;
+                
+                // 아이템 획득 (점프 중에는 획득 불가)
+                if (!playerDisk.isJumping && checkItemCollision(playerDisk, item)) {
+                    applyItemEffect(item);
+                    return false;
+                }
+                
+                return item.y < canvas.height + 50;
+            });
+        }
+
+        // 충돌 검사
+        function checkCollision(disk, obstacle) {
+            return disk.x < obstacle.x + obstacle.width &&
+                   disk.x + disk.radius * 2 > obstacle.x &&
+                   disk.y < obstacle.y + obstacle.height &&
+                   disk.y + disk.radius * 2 > obstacle.y;
+        }
+
+        // 아이템 충돌 검사
+        function checkItemCollision(disk, item) {
+            const dx = disk.x + disk.radius - item.x;
+            const dy = disk.y + disk.radius - item.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            return distance < disk.radius + item.radius;
+        }
+
+        // 아이템 효과 적용
+        function applyItemEffect(item) {
+            const effect = ITEM_TYPES[item.type];
+            
+            // 시간 효과
+            racingTime += effect.timeEffect;
+            showTimeChange(effect.timeEffect, item.x, item.y);
+            
+            // 디스크 변수 표시와 시간 변화
+            let variableMessage = effect.desc;
+            let timeMessage = effect.timeEffect > 0 ? `+${effect.timeEffect}초` : `${effect.timeEffect}초`;
+            
+            // 시각적 효과 메시지 표시
+            showEffectMessage(`${variableMessage} → ${timeMessage}`, item.x, item.y - 40);
+            
+            // 추가 효과
+            switch (effect.effect) {
+                case 'life':
+                    // 목숨 회복 (최대 5개)
+                    if (racingLives < 5) {
+                        racingLives++;
+                        showEffectMessage('❤️ 목숨 회복!', item.x, item.y - 40);
+                    } else {
+                        showEffectMessage('❤️ 최대 목숨!', item.x, item.y - 40);
+                    }
+                    break;
+                case 'speed':
+                    playerDisk.angularVelocity = Math.abs(playerDisk.angularVelocity + effect.value);
+                    break;
+                case 'radius':
+                    const oldRadius = playerDisk.radius;
+                    playerDisk.radius = Math.max(20, Math.min(60, playerDisk.radius + effect.value));
+                    console.log(`반지름 변경: ${oldRadius}px → ${playerDisk.radius}px`);
+                    break;
+                case 'mass':
+                    playerDisk.mass = Math.max(0.5, Math.min(3, playerDisk.mass + effect.value));
+                    // 질량 변경 효과 (회전 감속률 변경)
+                    if (effect.value > 0) {
+                        // 무거워지면 감속이 느려짐
+                        playerDisk.angularVelocity = Math.abs(playerDisk.angularVelocity * 1.1);
+                    } else {
+                        // 가벼워지면 감속이 빨라짐
+                        playerDisk.angularVelocity = Math.abs(playerDisk.angularVelocity * 0.9);
+                    }
+                    console.log(`질량 변경: ${playerDisk.mass.toFixed(1)}kg`);
+                    break;
+                case 'friction':
+                    playerDisk.friction = Math.max(0.005, Math.min(0.05, playerDisk.friction + effect.value));
+                    // 마찰 변경 (회전 속도에 영향)
+                    if (effect.value > 0) {
+                        playerDisk.angularVelocity = Math.abs(playerDisk.angularVelocity * 0.85);
+                    } else {
+                        playerDisk.angularVelocity = Math.abs(playerDisk.angularVelocity * 1.15);
+                    }
+                    console.log(`마찰계수 변경: ${playerDisk.friction.toFixed(3)}`);
+                    break;
+            }
+        }
+        
+        // 효과 메시지 표시
+        function showEffectMessage(text, x, y) {
+            const elem = document.createElement('div');
+            elem.style.position = 'absolute';
+            elem.style.left = x + 'px';
+            elem.style.top = y + 'px';
+            elem.style.color = '#ffff00';
+            elem.style.fontSize = '14px';
+            elem.style.fontWeight = 'bold';
+            elem.style.backgroundColor = 'rgba(0, 0, 0, 0.7)';
+            elem.style.padding = '4px 8px';
+            elem.style.borderRadius = '4px';
+            elem.style.animation = 'fadeUp 1.5s ease-out forwards';
+            elem.style.zIndex = '100';
+            elem.textContent = text;
+            document.body.appendChild(elem);
+            setTimeout(() => elem.remove(), 1500);
+        }
+
+        // 회전 종료
+        function endSpin() {
+            gameState.isSpinning = false;
+            
+            // 도전 모드 결과 저장
+            if (currentMode === 'challenge' && gameState.currentSpinTime > 0) {
+                saveChallengeResult();
+            }
+        }
+
+        // 플레이어 프로필 저장
+        function savePlayerProfiles() {
+            localStorage.setItem('eulerProfiles', JSON.stringify(playerProfiles));
+        }
+        
+        // 도전 결과 저장
+        function saveChallengeResult() {
+            const time = gameState.currentSpinTime;
+            
+            // 플레이어 프로필 업데이트
+            if (currentPlayerProfile) {
+                // 모든 시간 기록 저장
+                if (!currentPlayerProfile.allTimes) {
+                    currentPlayerProfile.allTimes = [];
+                }
+                currentPlayerProfile.allTimes.push(time);
+                
+                // 최대 50개 기록만 유지
+                if (currentPlayerProfile.allTimes.length > 50) {
+                    currentPlayerProfile.allTimes.shift();
+                }
+                
+                if (challengeType === 'longest' && time > currentPlayerProfile.bestLongest) {
+                    currentPlayerProfile.bestLongest = time;
+                }
+                if (challengeType === 'shortest' && time < currentPlayerProfile.bestShortest) {
+                    currentPlayerProfile.bestShortest = time;
+                }
+                if (challengeType === 'target') {
+                    const error = Math.abs(time - targetTimeValue);
+                    if (error < currentPlayerProfile.bestTarget) {
+                        currentPlayerProfile.bestTarget = error;
+                    }
+                }
+                
+                // 평균 시간 계산 (최근 기록들 기반)
+                const recentTimes = currentPlayerProfile.allTimes.slice(-10); // 최근 10개
+                currentPlayerProfile.averageTime = 
+                    recentTimes.reduce((sum, t) => sum + t, 0) / recentTimes.length;
+                
+                currentPlayerProfile.lastPlayed = new Date().toLocaleDateString();
+                savePlayerProfiles();
+            }
+            const record = {
+                name: playerName,
+                time: time,
+                date: new Date().toLocaleDateString()
+            };
+            
+            if (challengeType === 'longest') {
+                leaderboard.longest.push(record);
+                leaderboard.longest.sort((a, b) => b.time - a.time);
+                leaderboard.longest = leaderboard.longest.slice(0, 10);
+                localStorage.setItem('eulerLongest', JSON.stringify(leaderboard.longest));
+                alert(`최장 시간 기록: ${time.toFixed(1)}초`);
+            } else if (challengeType === 'shortest') {
+                leaderboard.shortest.push(record);
+                leaderboard.shortest.sort((a, b) => a.time - b.time);
+                leaderboard.shortest = leaderboard.shortest.slice(0, 10);
+                localStorage.setItem('eulerShortest', JSON.stringify(leaderboard.shortest));
+                alert(`최단 시간 기록: ${time.toFixed(1)}초`);
+            } else if (challengeType === 'target') {
+                const error = Math.abs(time - targetTimeValue);
+                record.error = error;
+                leaderboard.target.push(record);
+                leaderboard.target.sort((a, b) => a.error - b.error);
+                leaderboard.target = leaderboard.target.slice(0, 10);
+                localStorage.setItem('eulerTarget', JSON.stringify(leaderboard.target));
+                alert(`목표 시간 도전!\n목표: ${targetTimeValue}초\n실제: ${time.toFixed(1)}초\n오차: ${error.toFixed(1)}초`);
+            }
+            
+            updateLeaderboard();
+        }
+
+        // 게임 리셋
+        function resetGame() {
+            gameState.isSpinning = false;
+            gameState.angularVelocity = 0;
+            gameState.tiltAngle = 0;
+            gameState.particles = [];
+            gameState.currentSpinTime = 0;
+            document.getElementById('spinTime').textContent = '0.0s';
+        }
+
+        // 렌더링
+        function render() {
+            if (!ctx || !canvas) return;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (racingMode && racingStarted) {
+                // 서바이벌 모드 렌더링
+                renderRacing();
+            } else if (racingMode) {
+                // 서바이벌 대기 화면
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#00d4ff';
+                ctx.font = '30px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('시작 버튼을 눌러 서바이벌을 시작하세요!', canvas.width/2, canvas.height/2);
+            } else {
+                // 일반 모드 렌더링
+                const surface = SURFACE_PROPERTIES[gameState.surfaceType];
+                ctx.fillStyle = surface.color;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                drawDisk();
+            }
+            
+            // 파티클 그리기
+            if (particleCtx && particleCanvas) {
+                particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+                gameState.particles.forEach(p => {
+                    particleCtx.globalAlpha = p.life;
+                    particleCtx.fillStyle = p.color;
+                    particleCtx.beginPath();
+                    particleCtx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                    particleCtx.fill();
+                });
+                particleCtx.globalAlpha = 1;
+            }
+        }
+
+        // 레이싱 렌더링
+        function renderRacing() {
+            // 배경
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#0f3460');
+            gradient.addColorStop(1, '#1a1a2e');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 트랙 라인
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < canvas.width; i += 100) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            
+            // 목숨 표시
+            ctx.fillStyle = '#ff0000';
+            ctx.font = 'bold 30px Arial';
+            ctx.textAlign = 'left';
+            for (let i = 0; i < racingLives; i++) {
+                ctx.fillText('❤️', 20 + i * 40, 50);
+            }
+            
+            // 시간 표시
+            ctx.fillStyle = racingTime < 5 ? '#ff0000' : '#00ff00';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'right';
+            ctx.fillText(`시간: ${racingTime.toFixed(1)}초`, canvas.width - 20, 50);
+            
+            // 생존 시간 표시 (점수 대신)
+            ctx.fillStyle = '#ffff00';
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 26px Arial';
+            ctx.fillText(`생존: ${survivalTime.toFixed(1)}초`, canvas.width / 2, 50);
+            
+            // 장애물 그리기
+            obstacles.forEach(obs => {
+                ctx.save();
+                
+                // 충돌한 장애물은 어둡게 표시
+                if (obs.hit) {
+                    ctx.globalAlpha = 0.3;
+                } else if (obs.passed) {
+                    ctx.globalAlpha = 0.6;
+                }
+                
+                // 그림자 효과
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+                ctx.shadowOffsetX = 5;
+                ctx.shadowOffsetY = 5;
+                
+                // 장애물 타입별 디자인
+                if (obs.type === 'jump_only') {
+                    // 홀로그래픽 에너지 게이트
+                    const time = Date.now() * 0.001;
+                    
+                    // 플라즈마 코어
+                    const plasmaGradient = ctx.createLinearGradient(obs.x, obs.y, obs.x, obs.y + obs.height);
+                    const hue1 = (time * 100) % 360;
+                    const hue2 = (hue1 + 180) % 360;
+                    plasmaGradient.addColorStop(0, `hsla(${hue1}, 100%, 60%, 0.3)`);
+                    plasmaGradient.addColorStop(0.25, `hsla(${hue1}, 100%, 70%, 0.6)`);
+                    plasmaGradient.addColorStop(0.5, `hsla(${hue2}, 100%, 80%, 0.9)`);
+                    plasmaGradient.addColorStop(0.75, `hsla(${hue1}, 100%, 70%, 0.6)`);
+                    plasmaGradient.addColorStop(1, `hsla(${hue1}, 100%, 60%, 0.3)`);
+                    
+                    ctx.fillStyle = plasmaGradient;
+                    ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                    
+                    // 에너지 웨이브 (다층 구조)
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    
+                    for (let layer = 0; layer < 3; layer++) {
+                        const layerHue = (hue1 + layer * 60) % 360;
+                        ctx.strokeStyle = `hsla(${layerHue}, 100%, 70%, ${0.6 - layer * 0.15})`; 
+                        ctx.lineWidth = 4 - layer;
+                        ctx.shadowBlur = 20 - layer * 5;
+                        ctx.shadowColor = `hsla(${layerHue}, 100%, 50%, 1)`;
+                        
+                        ctx.beginPath();
+                        for (let x = 0; x <= obs.width; x += 2) {
+                            const wave1 = Math.sin(time * (8 - layer * 2) + x * 0.08) * (10 - layer * 3);
+                            const wave2 = Math.cos(time * (6 - layer) + x * 0.12) * (6 - layer * 2);
+                            const y = obs.y + obs.height / 2 + wave1 + wave2;
+                            
+                            if (x === 0) {
+                                ctx.moveTo(obs.x, y);
+                            } else {
+                                ctx.lineTo(obs.x + x, y);
+                            }
+                        }
+                        ctx.stroke();
+                    }
+                    
+                    // 에너지 파티클
+                    for (let i = 0; i < 12; i++) {
+                        const px = obs.x + (obs.width / 12) * i + Math.sin(time * 4 + i * 2) * 8;
+                        const py = obs.y + obs.height / 2 + Math.cos(time * 5 + i * 3) * obs.height / 3;
+                        
+                        const particleGrad = ctx.createRadialGradient(px, py, 0, px, py, 10);
+                        particleGrad.addColorStop(0, `hsla(${hue2}, 100%, 90%, 1)`);
+                        particleGrad.addColorStop(0.4, `hsla(${hue2}, 100%, 70%, 0.6)`);
+                        particleGrad.addColorStop(1, `hsla(${hue2}, 100%, 50%, 0)`);
+                        
+                        ctx.fillStyle = particleGrad;
+                        ctx.beginPath();
+                        ctx.arc(px, py, 10, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    
+                    ctx.restore();
+                    
+                    // 스캔라인 효과
+                    ctx.strokeStyle = `hsla(${hue2}, 100%, 80%, 0.2)`;
+                    ctx.lineWidth = 1;
+                    for (let y = obs.y; y < obs.y + obs.height; y += 3) {
+                        if (Math.random() > 0.3) {
+                            const scanOffset = Math.sin(time * 15 + y * 0.2) * 3;
+                            ctx.beginPath();
+                            ctx.moveTo(obs.x + scanOffset, y);
+                            ctx.lineTo(obs.x + obs.width + scanOffset, y);
+                            ctx.stroke();
+                        }
+                    }
+                    
+                    // 홀로그래픽 경고
+                    ctx.save();
+                    ctx.font = 'bold 16px "Courier New"';
+                    ctx.textAlign = 'center';
+                    const textAlpha = 0.6 + Math.sin(time * 8) * 0.4;
+                    ctx.fillStyle = `hsla(60, 100%, 70%, ${textAlpha})`;
+                    ctx.shadowBlur = 20;
+                    ctx.shadowColor = 'hsla(60, 100%, 50%, 1)';
+                    const textY = obs.y - 12 + Math.sin(time * 4) * 3;
+                    ctx.fillText('⚠ JUMP GATE ⚠', obs.x + obs.width / 2, textY);
+                    ctx.restore();
+                    
+                } else if (obs.type === 'moving') {
+                    // 회전하는 크리스탈 오브
+                    const time = Date.now() * 0.001;
+                    const rotation = time * 3;
+                    
+                    ctx.save();
+                    ctx.translate(obs.x + obs.width / 2, obs.y + obs.height / 2);
+                    ctx.rotate(rotation);
+                    
+                    // 크리스탈 코어 그라디언트
+                    const coreGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.min(obs.width, obs.height) / 2);
+                    coreGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+                    coreGrad.addColorStop(0.3, 'rgba(255, 200, 0, 0.9)');
+                    coreGrad.addColorStop(0.6, 'rgba(255, 150, 0, 0.7)');
+                    coreGrad.addColorStop(1, 'rgba(255, 100, 0, 0.4)');
+                    
+                    // 8각 크리스탈 면
+                    const faces = 8;
+                    for (let i = 0; i < faces; i++) {
+                        const angle = (Math.PI * 2 * i) / faces;
+                        const nextAngle = (Math.PI * 2 * (i + 1)) / faces;
+                        
+                        // 면별 그라디언트 색상
+                        const faceHue = (60 + i * 15 + time * 30) % 360;
+                        const faceGrad = ctx.createLinearGradient(
+                            Math.cos(angle) * obs.width / 3,
+                            Math.sin(angle) * obs.height / 3,
+                            0, 0
+                        );
+                        faceGrad.addColorStop(0, `hsla(${faceHue}, 100%, 70%, 0.9)`);
+                        faceGrad.addColorStop(1, `hsla(${faceHue}, 100%, 50%, 0.5)`);
+                        
+                        ctx.fillStyle = faceGrad;
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(
+                            Math.cos(angle) * obs.width / 2,
+                            Math.sin(angle) * obs.height / 2
+                        );
+                        ctx.lineTo(
+                            Math.cos(nextAngle) * obs.width / 2,
+                            Math.sin(nextAngle) * obs.height / 2
+                        );
+                        ctx.closePath();
+                        ctx.fill();
+                        
+                        // 크리스탈 엣지 반사광
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${0.7 + Math.sin(time * 8 + i * 2) * 0.3})`;
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+                    }
+                    
+                    // 중심 발광 효과
+                    const centerGlow = ctx.createRadialGradient(0, 0, 0, 0, 0, 15);
+                    centerGlow.addColorStop(0, 'rgba(255, 255, 255, 1)');
+                    centerGlow.addColorStop(0.5, 'rgba(255, 220, 100, 0.5)');
+                    centerGlow.addColorStop(1, 'rgba(255, 200, 0, 0)');
+                    ctx.fillStyle = centerGlow;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.restore();
+                    
+                    // 외부 광채 효과
+                    const outerGlow = ctx.createRadialGradient(
+                        obs.x + obs.width / 2, obs.y + obs.height / 2, 0,
+                        obs.x + obs.width / 2, obs.y + obs.height / 2, obs.width * 0.8
+                    );
+                    outerGlow.addColorStop(0, 'rgba(255, 200, 0, 0.2)');
+                    outerGlow.addColorStop(1, 'rgba(255, 150, 0, 0)');
+                    ctx.fillStyle = outerGlow;
+                    ctx.fillRect(obs.x - obs.width / 2, obs.y - obs.height / 2, obs.width * 2, obs.height * 2);
+                    
+                } else if (obs.type === 'tall') {
+                    // 사이버 타워
+                    const time = Date.now() * 0.001;
+                    
+                    // 타워 본체 그라디언트
+                    const towerGrad = ctx.createLinearGradient(obs.x, obs.y, obs.x, obs.y + obs.height);
+                    towerGrad.addColorStop(0, '#4a0080');
+                    towerGrad.addColorStop(0.3, '#6600cc');
+                    towerGrad.addColorStop(0.7, '#330066');
+                    towerGrad.addColorStop(1, '#1a0033');
+                    
+                    // 타워 모양 (상단 청첨)
+                    ctx.fillStyle = towerGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(obs.x + obs.width * 0.3, obs.y);
+                    ctx.lineTo(obs.x + obs.width * 0.7, obs.y);
+                    ctx.lineTo(obs.x + obs.width * 0.9, obs.y + 15);
+                    ctx.lineTo(obs.x + obs.width, obs.y + 30);
+                    ctx.lineTo(obs.x + obs.width, obs.y + obs.height);
+                    ctx.lineTo(obs.x, obs.y + obs.height);
+                    ctx.lineTo(obs.x, obs.y + 30);
+                    ctx.lineTo(obs.x + obs.width * 0.1, obs.y + 15);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // 네온 창문 효과
+                    const windowRows = Math.floor((obs.height - 40) / 20);
+                    for (let row = 0; row < windowRows; row++) {
+                        for (let col = 0; col < 3; col++) {
+                            const wx = obs.x + 15 + col * 25;
+                            const wy = obs.y + 35 + row * 20;
+                            
+                            // 창문 발광 애니메이션
+                            const windowHue = (time * 50 + row * 30 + col * 60) % 360;
+                            const windowAlpha = 0.6 + Math.sin(time * 3 + row + col * 2) * 0.4;
+                            
+                            // 창문 그라디언트
+                            const windowGrad = ctx.createLinearGradient(wx, wy, wx + 15, wy + 12);
+                            windowGrad.addColorStop(0, `hsla(${windowHue}, 100%, 70%, ${windowAlpha})`);
+                            windowGrad.addColorStop(1, `hsla(${windowHue}, 100%, 50%, ${windowAlpha * 0.5})`);
+                            
+                            ctx.fillStyle = windowGrad;
+                            ctx.fillRect(wx, wy, 15, 12);
+                            
+                            // 창문 테두리
+                            ctx.strokeStyle = `hsla(${windowHue}, 100%, 80%, 0.3)`;
+                            ctx.lineWidth = 1;
+                            ctx.strokeRect(wx, wy, 15, 12);
+                        }
+                    }
+                    
+                    // 상단 안테나 비컨
+                    ctx.save();
+                    ctx.fillStyle = `rgba(255, 0, 0, ${0.5 + Math.sin(time * 5) * 0.5})`;
+                    ctx.shadowBlur = 20;
+                    ctx.shadowColor = 'red';
+                    ctx.beginPath();
+                    ctx.arc(obs.x + obs.width / 2, obs.y - 5, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                    
+                    // 타워 엣지 라이트
+                    ctx.strokeStyle = 'rgba(100, 200, 255, 0.3)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(obs.x, obs.y + 30);
+                    ctx.lineTo(obs.x, obs.y + obs.height);
+                    ctx.moveTo(obs.x + obs.width, obs.y + 30);
+                    ctx.lineTo(obs.x + obs.width, obs.y + obs.height);
+                    ctx.stroke();
+                    
+                } else if (obs.type === 'double') {
+                    // 레이저 블레이드 트랩
+                    const time = Date.now() * 0.001;
+                    
+                    // 메탈릭 베이스
+                    const metalGrad = ctx.createLinearGradient(obs.x, obs.y + obs.height - 10, obs.x, obs.y + obs.height);
+                    metalGrad.addColorStop(0, '#666666');
+                    metalGrad.addColorStop(0.5, '#999999');
+                    metalGrad.addColorStop(1, '#333333');
+                    ctx.fillStyle = metalGrad;
+                    ctx.fillRect(obs.x, obs.y + obs.height - 10, obs.width, 10);
+                    
+                    // 레이저 블레이드
+                    const bladeCount = Math.floor(obs.width / 20);
+                    for (let i = 0; i < bladeCount; i++) {
+                        const bladeX = obs.x + i * (obs.width / bladeCount) + obs.width / bladeCount / 2;
+                        const bladeHeight = obs.y + Math.sin(time * 10 + i * 2) * 5;
+                        
+                        // 블레이드 코어
+                        const bladeGrad = ctx.createLinearGradient(bladeX - 1, bladeHeight, bladeX + 1, bladeHeight + obs.height - 10);
+                        const bladeHue = (time * 200 + i * 60) % 360;
+                        bladeGrad.addColorStop(0, `hsla(${bladeHue}, 100%, 80%, 1)`);
+                        bladeGrad.addColorStop(0.5, `hsla(${bladeHue}, 100%, 60%, 0.8)`);
+                        bladeGrad.addColorStop(1, `hsla(${bladeHue}, 100%, 40%, 0.6)`);
+                        
+                        // 블레이드 그리기
+                        ctx.save();
+                        ctx.fillStyle = bladeGrad;
+                        ctx.shadowBlur = 15;
+                        ctx.shadowColor = `hsla(${bladeHue}, 100%, 50%, 1)`;
+                        ctx.fillRect(bladeX - 2, bladeHeight, 4, obs.height - 10 - (bladeHeight - obs.y));
+                        
+                        // 블레이드 에너지 효과
+                        ctx.strokeStyle = `hsla(${bladeHue}, 100%, 90%, 0.8)`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(bladeX, bladeHeight);
+                        ctx.lineTo(bladeX, obs.y + obs.height - 10);
+                        ctx.stroke();
+                        ctx.restore();
+                        
+                        // 블레이드 팝 효과
+                        if (Math.random() < 0.1) {
+                            const sparkY = bladeHeight + Math.random() * (obs.height - 10 - (bladeHeight - obs.y));
+                            ctx.fillStyle = 'white';
+                            ctx.beginPath();
+                            ctx.arc(bladeX + (Math.random() - 0.5) * 10, sparkY, 2, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                    
+                    // 경고 표시
+                    ctx.fillStyle = `rgba(255, 0, 0, ${0.5 + Math.sin(time * 8) * 0.5})`;
+                    ctx.font = 'bold 10px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('DANGER', obs.x + obs.width / 2, obs.y - 5);
+                    
+                } else {
+                    // 메탈릭 컨테이너 박스
+                    const time = Date.now() * 0.001;
+                    
+                    // 메탈 텍스처 그라디언트
+                    const metalGrad = ctx.createLinearGradient(obs.x, obs.y, obs.x, obs.y + obs.height);
+                    metalGrad.addColorStop(0, '#ff9999');
+                    metalGrad.addColorStop(0.2, '#ff6666');
+                    metalGrad.addColorStop(0.5, '#ff3333');
+                    metalGrad.addColorStop(0.8, '#cc0000');
+                    metalGrad.addColorStop(1, '#990000');
+                    ctx.fillStyle = metalGrad;
+                    ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                    
+                    // 3D 입체 효과
+                    const depth = 12;
+                    
+                    // 상단면
+                    const topGrad = ctx.createLinearGradient(obs.x, obs.y - depth, obs.x, obs.y);
+                    topGrad.addColorStop(0, 'rgba(255, 200, 200, 0.6)');
+                    topGrad.addColorStop(1, 'rgba(255, 150, 150, 0.3)');
+                    ctx.fillStyle = topGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(obs.x, obs.y);
+                    ctx.lineTo(obs.x + depth, obs.y - depth);
+                    ctx.lineTo(obs.x + obs.width + depth, obs.y - depth);
+                    ctx.lineTo(obs.x + obs.width, obs.y);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // 측면
+                    const sideGrad = ctx.createLinearGradient(obs.x + obs.width, obs.y, obs.x + obs.width + depth, obs.y);
+                    sideGrad.addColorStop(0, 'rgba(150, 0, 0, 0.4)');
+                    sideGrad.addColorStop(1, 'rgba(100, 0, 0, 0.6)');
+                    ctx.fillStyle = sideGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(obs.x + obs.width, obs.y);
+                    ctx.lineTo(obs.x + obs.width + depth, obs.y - depth);
+                    ctx.lineTo(obs.x + obs.width + depth, obs.y + obs.height - depth);
+                    ctx.lineTo(obs.x + obs.width, obs.y + obs.height);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // 경고 라벨
+                    ctx.save();
+                    ctx.translate(obs.x + obs.width / 2, obs.y + obs.height / 2);
+                    ctx.rotate(-0.1);
+                    
+                    ctx.fillStyle = 'rgba(255, 255, 0, 0.8)';
+                    ctx.fillRect(-obs.width / 2 + 10, -15, obs.width - 20, 30);
+                    
+                    ctx.fillStyle = 'black';
+                    ctx.font = 'bold 14px "Impact"';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('CAUTION', 0, 5);
+                    
+                    // 대각선 줄무늬
+                    ctx.strokeStyle = 'black';
+                    ctx.lineWidth = 3;
+                    for (let i = -obs.width / 2; i < obs.width / 2; i += 20) {
+                        ctx.beginPath();
+                        ctx.moveTo(i, -15);
+                        ctx.lineTo(i + 10, 15);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+                
+                // 빛 반사 효과
+                const shine = ctx.createLinearGradient(obs.x, obs.y, obs.x + obs.width * 0.3, obs.y + obs.height * 0.3);
+                shine.addColorStop(0, 'rgba(255, 255, 255, 0.4)');
+                shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = shine;
+                ctx.fillRect(obs.x, obs.y, obs.width * 0.3, obs.height * 0.3);
+                
+                ctx.restore();
+            });
+            
+            // 아이템 그리기 (개선된 UI)
+            items.forEach(item => {
+                const itemData = ITEM_TYPES[item.type];
+                
+                // 아이템 배경 원
+                ctx.fillStyle = itemData.color;
+                ctx.globalAlpha = 0.3;
+                ctx.beginPath();
+                ctx.arc(item.x, item.y, item.radius * 1.2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // 아이템 테두리
+                ctx.globalAlpha = 1;
+                ctx.strokeStyle = itemData.color;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(item.x, item.y, item.radius, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                // 아이템 아이콘 (크게)
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 32px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(itemData.icon, item.x, item.y + 10);
+                
+                // 한글 이름 표시 (크고 명확하게)
+                ctx.font = 'bold 18px "Malgun Gothic", sans-serif';
+                ctx.strokeStyle = 'black';
+                ctx.lineWidth = 4;
+                ctx.strokeText(itemData.shortName, item.x, item.y - 30);
+                ctx.fillStyle = itemData.timeEffect > 0 ? '#00ff00' : '#ff0000';
+                ctx.fillText(itemData.shortName, item.x, item.y - 30);
+                
+                // 시간 효과 표시
+                ctx.font = 'bold 16px "Malgun Gothic", sans-serif';
+                ctx.strokeStyle = 'black';
+                ctx.lineWidth = 3;
+                const timeText = itemData.timeEffect > 0 ? `+${itemData.timeEffect}초` : `${itemData.timeEffect}초`;
+                ctx.strokeText(timeText, item.x, item.y + 35);
+                ctx.fillStyle = itemData.timeEffect > 0 ? '#00ff00' : '#ff0000';
+                ctx.fillText(timeText, item.x, item.y + 35);
+            });
+            
+            // 플레이어 디스크 그리기
+            ctx.save();
+            ctx.translate(playerDisk.x + playerDisk.radius, playerDisk.y + playerDisk.radius);
+            // 시간 기반 회전 - 항상 시계방향
+            const rotationAngle = (racingTime > 0 || playerDisk.angularVelocity > 0) ? 
+                Date.now() * 0.001 * Math.abs(playerDisk.angularVelocity) * 0.01 : 0;
+            ctx.rotate(rotationAngle);
+            
+            // 디스크 본체
+            ctx.beginPath();
+            ctx.arc(0, 0, playerDisk.radius, 0, Math.PI * 2);
+            const diskGradient = ctx.createRadialGradient(0, 0, 0, 0, 0, playerDisk.radius);
+            diskGradient.addColorStop(0, '#ffffff');
+            diskGradient.addColorStop(0.5, playerDisk.color);
+            diskGradient.addColorStop(1, '#0066cc');
+            ctx.fillStyle = diskGradient;
+            ctx.fill();
+            
+            // 회전 패턴
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 8; i++) {
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(playerDisk.radius * Math.cos(i * Math.PI / 4), 
+                          playerDisk.radius * Math.sin(i * Math.PI / 4));
+                ctx.stroke();
+            }
+            
+            ctx.restore();
+            
+            // 데미지 플래시 효과
+            if (damageFlashActive && Math.floor(Date.now() / 150) % 2 === 0) {
+                ctx.fillStyle = 'rgba(255, 0, 0, 0.5)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            
+            // 남은 시간 경고
+            if (racingTime < 5) {
+                ctx.fillStyle = 'rgba(255, 0, 0, 0.2)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // 디스크 그리기
+        function drawDisk() {
+            if (gameState.isSpinning || gameState.angularVelocity > 0) {
+                ctx.save();
+                ctx.translate(gameState.diskX, gameState.diskY);
+                ctx.rotate(Date.now() * 0.001 * gameState.angularVelocity * 0.1);
+                
+                // 디스크 본체
+                ctx.beginPath();
+                ctx.arc(0, 0, gameState.diskRadius, 0, Math.PI * 2);
+                const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, gameState.diskRadius);
+                gradient.addColorStop(0, '#ffffff');
+                gradient.addColorStop(0.5, '#00d4ff');
+                gradient.addColorStop(1, '#0066cc');
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                
+                // 회전 패턴
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 8; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(gameState.diskRadius * Math.cos(i * Math.PI / 4), 
+                              gameState.diskRadius * Math.sin(i * Math.PI / 4));
+                    ctx.stroke();
+                }
+                
+                ctx.restore();
+            }
+        }
+
+        // 게임 루프
+        function gameLoop() {
+            updatePhysics(0.016);
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // DOMContentLoaded 이벤트
+        document.addEventListener('DOMContentLoaded', () => {
+            // 캔버스 초기화
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas ? canvas.getContext('2d') : null;
+            particleCanvas = document.getElementById('particles');
+            particleCtx = particleCanvas ? particleCanvas.getContext('2d') : null;
+            
+            // 캔버스 크기 설정
+            function resizeCanvas() {
+                if (canvas) {
+                    // 플레이 공간 더 확대
+                    const maxWidth = Math.min(window.innerWidth - 380, 1200);
+                    const maxHeight = Math.min(window.innerHeight - 50, 800);
+                    
+                    canvas.width = maxWidth;
+                    canvas.height = maxHeight;
+                    gameState.diskX = canvas.width / 2;
+                    gameState.diskY = canvas.height / 2;
+                    playerDisk.x = canvas.width / 2 - playerDisk.radius;
+                    playerDisk.y = canvas.height - 120;
+                    playerDisk.groundY = canvas.height - 120;
+                }
+                if (particleCanvas) {
+                    const maxWidth = Math.min(window.innerWidth - 380, 1200);
+                    const maxHeight = Math.min(window.innerHeight - 50, 800);
+                    particleCanvas.width = maxWidth;
+                    particleCanvas.height = maxHeight;
+                }
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // 이벤트 리스너
+            document.getElementById('launchDisk').addEventListener('click', launchDisk);
+            
+            document.getElementById('resetGame').addEventListener('click', resetGame);
+            
+            // 바닥 재질 선택
+            document.getElementById('surfaceSelect').addEventListener('change', (e) => {
+                gameState.surfaceType = e.target.value;
+                const surface = SURFACE_PROPERTIES[gameState.surfaceType];
+                if (surface) {
+                    document.getElementById('frictionCoeff').value = surface.friction;
+                    document.getElementById('frictionValue').textContent = surface.friction;
+                }
+            });
+            
+            // 슬라이더 이벤트
+            document.getElementById('initialSpeed').addEventListener('input', (e) => {
+                document.getElementById('speedValue').textContent = e.target.value;
+            });
+            
+            document.getElementById('launchAngle').addEventListener('input', (e) => {
+                document.getElementById('angleValue').textContent = e.target.value;
+            });
+            
+            document.getElementById('diskMass').addEventListener('input', (e) => {
+                document.getElementById('massValue').textContent = e.target.value;
+            });
+            
+            document.getElementById('diskRadius').addEventListener('input', (e) => {
+                document.getElementById('radiusValue').textContent = e.target.value;
+            });
+            
+            document.getElementById('airResistance').addEventListener('input', (e) => {
+                document.getElementById('resistanceValue').textContent = e.target.value;
+            });
+            
+            document.getElementById('frictionCoeff').addEventListener('input', (e) => {
+                document.getElementById('frictionValue').textContent = e.target.value;
+            });
+            
+            // 키보드 이벤트 (서바이벌 모드)
+            document.addEventListener('keydown', (e) => {
+                // 서바이벌 모드에서 스페이스바로 게임 시작
+                if (racingMode && !racingStarted && e.key === ' ') {
+                    e.preventDefault();
+                    const startBtn = document.getElementById('startRacingBtn');
+                    if (startBtn && startBtn.style.display !== 'none') {
+                        startRacingGame();
+                    }
+                    return;
+                }
+                
+                if (!racingMode || !racingStarted) return;
+                
+                const moveSpeed = 40;
+                if (e.key === 'ArrowLeft' && playerDisk.x > 0) {
+                    playerDisk.x = Math.max(0, playerDisk.x - moveSpeed);
+                } else if (e.key === 'ArrowRight' && playerDisk.x < canvas.width - playerDisk.radius * 2) {
+                    playerDisk.x = Math.min(canvas.width - playerDisk.radius * 2, playerDisk.x + moveSpeed);
+                } else if ((e.key === ' ' || e.key === 'ArrowUp') && !playerDisk.isJumping) {
+                    // 점프 (더 높게)
+                    playerDisk.isJumping = true;
+                    playerDisk.jumpVelocity = -28;  // 점프 높이 더 높게
+                    e.preventDefault();
+                }
+            });
+            
+            // 초기 순위표 업데이트
+            updateLeaderboard();
+            
+            // 게임 루프 시작
+            gameLoop();
+        });
+    </script>
+</body>
+</html>
